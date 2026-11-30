@@ -103,7 +103,7 @@ public class AuthResource {
     @PUT
     @Path("/user/{id}")
     @Transactional
-    @RolesAllowed("UPDATE-USER-COMPANIES")
+    @RolesAllowed("PUT-USER_COMPANIES")
     public Response updateUserCompanies(
             @PathParam("id") Long userId,
             @RequiredField(entity = Message.Entity.COMPANY)

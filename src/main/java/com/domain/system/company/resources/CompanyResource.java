@@ -30,7 +30,7 @@ public class CompanyResource {
 
     @POST
     @Transactional
-    @RolesAllowed("CREATE-COMPANY")
+    @RolesAllowed("POST-COMPANY")
     public Response createCompany(
             @RequiredField(entity = Message.Entity.COMPANY, property = Message.Property.DATA)
             @Valid

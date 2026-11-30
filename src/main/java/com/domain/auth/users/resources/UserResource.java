@@ -22,12 +22,6 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class UserResource {
-    @Inject
-    JsonWebToken jwt;
-
-    @Inject
-    UserService userService;
-
     @GET
     @Path("/all")
     @RolesAllowed("GET-ALL_USER")
@@ -38,15 +32,5 @@ public class UserResource {
                 .toList();
 
         return Response.ok(users).build();
-    }
-
-    @GET
-    @Path("/companies")
-    @Authenticated
-    public Response getUserAllowedCompanies() {
-        Long userId = Long.valueOf(jwt.getSubject());
-        List<UserCompanyOutputDto> companies = userService.getUserAllowedCompanies(userId);
-
-        return Response.ok(companies).build();
     }
 }
