@@ -24,7 +24,7 @@ import java.util.List;
 public class UserResource {
     @GET
     @Path("/all")
-    @RolesAllowed("GET-ALL_USER")
+    @RolesAllowed("GET-USER")
     public Response getAllUsers() {
         List<UserOutputDto> users = Users.<Users>findAll()
                 .stream()

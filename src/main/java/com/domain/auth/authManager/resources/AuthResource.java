@@ -48,7 +48,7 @@ public class AuthResource {
     @POST
     @Path("/register")
     @Transactional
-    @RolesAllowed("CREATE-USER")
+    @RolesAllowed("POST-USER")
     public Response register(RegisterInputDto dto) {
         Users user = authService.register(dto.userName(), dto.userPassword(), dto.roleId());
 
@@ -71,21 +71,6 @@ public class AuthResource {
         return Response.ok()
                 .cookie(authCookie)
                 .build();
-    }
-
-    @GET
-    @Path("permission")
-    @Authenticated
-    public Response gerPermissions() {
-        Set<String> group = jwt.getGroups();
-        if (group == null || group.isEmpty())
-            return Response.ok().build();
-
-        Roles role = Roles.getByName(group.iterator().next());
-        List<Permissions> permissions = RolesPermissions.getPermissionByRole(role);
-        List<PermissionsOutputDto> dto = permissionsService.getMethodsByPermissions(permissions);
-
-        return Response.ok(dto).build();
     }
 
     @POST
