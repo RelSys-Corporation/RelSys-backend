@@ -33,7 +33,7 @@ public class RoleResource {
 
     @POST
     @Transactional
-    @RolesAllowed("CREATE-ROLE")
+    @RolesAllowed("POST-ROLE")
     public Response createRole(@Valid RoleInputDto dto) {
         Roles role = Roles.create(dto.name());
 
@@ -49,7 +49,7 @@ public class RoleResource {
     @POST
     @Transactional
     @Path("/{id}/permissions")
-    @RolesAllowed("GIVE-PERMISSION")
+    @RolesAllowed("PUT-ROLE_PERMISSION")
     public Response givePermissionsToRole(
             @PathParam("id")
             @RequiredField(entity = Message.Entity.ROLE)
@@ -73,7 +73,7 @@ public class RoleResource {
 
     @GET
     @Path("/all")
-    @RolesAllowed("GET-ALL_ROLES")
+    @RolesAllowed("GET-ROLE")
     public Response getAllRoles() {
         List<RoleOutputDto> roles = Roles.<Roles>findAll()
                 .list()
