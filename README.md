@@ -9,6 +9,24 @@ Configure envirnoment:
 
 Create keys
 
+## RBAC (authorities)
+
+As permissões seguem o formato `METODO-ENTIDADE`, sempre em maiúsculas (ex.: `POST-PRODUCT`, `GET_ID-ROLE`):
+
+| Método | Uso |
+|---|---|
+| `GET` | listagem/consulta de coleção |
+| `GET_ID` | consulta por identificador |
+| `POST` | criação |
+| `PUT` | atualização/alteração de estado |
+
+- `ENTIDADE` corresponde a um valor de `AUTH.PERMISSIONS_ENTITIES.NAME`, criado na migração `V1__schema_creation.sql`.
+- As constantes ficam em `com.domain.auth.permissions.Authorities`; toda anotação `@RolesAllowed` deve referenciar uma constante de lá.
+- Ao adicionar ou renomear uma authority, atualize `Authorities` **e** a migração.
+- O `IdentityAugmentor` materializa as authorities da requisição a partir de `AUTH.PERMISSIONS`.
+
+> **Atenção:** a `V1__schema_creation.sql` foi reescrita para corrigir o catálogo de permissões. Bancos criados com a versão anterior precisam ser recriados (`DROP DATABASE` ou `DROP SCHEMA ... CASCADE`), pois o checksum do Flyway muda e o novo seed não é reaplicado automaticamente.
+
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.

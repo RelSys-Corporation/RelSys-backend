@@ -7,6 +7,7 @@ import com.domain.auth.authManager.dtos.RegisterInputDto;
 import com.domain.auth.authManager.mappers.LoginDtoMapper;
 import com.domain.auth.authManager.services.AuthService;
 import com.domain.auth.authManager.services.TokenService;
+import com.domain.auth.permissions.Authorities;
 import com.domain.auth.permissions.Permissions;
 import com.domain.auth.permissions.services.PermissionsService;
 import com.domain.auth.roles.Roles;
@@ -48,7 +49,7 @@ public class AuthResource {
     @POST
     @Path("/register")
     @Transactional
-    @RolesAllowed("POST-USER")
+    @RolesAllowed(Authorities.POST_USER)
     public Response register(RegisterInputDto dto) {
         Users user = authService.register(dto.userName(), dto.userPassword(), dto.roleId());
 
@@ -88,7 +89,7 @@ public class AuthResource {
     @PUT
     @Path("/user/{id}")
     @Transactional
-    @RolesAllowed("PUT-USER_COMPANIES")
+    @RolesAllowed(Authorities.PUT_USER_COMPANIES)
     public Response updateUserCompanies(
             @PathParam("id") Long userId,
             @RequiredField(entity = Message.Entity.COMPANY)

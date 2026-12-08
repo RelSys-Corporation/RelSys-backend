@@ -1,5 +1,6 @@
 package com.domain.commercial.sale.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.commercial.sale.Sale;
 import com.domain.commercial.sale.dtos.SaleInputDto;
 import com.domain.commercial.sale.dtos.SaleOutputDto;
@@ -30,7 +31,7 @@ public class SaleResource {
 
     @POST
     @Transactional
-    @RolesAllowed("CREATE-SALE")
+    @RolesAllowed(Authorities.POST_SALE)
     public Response createSale(
             @RequiredField(entity = Message.Entity.SALE, property = Message.Property.DATA)
             @Valid

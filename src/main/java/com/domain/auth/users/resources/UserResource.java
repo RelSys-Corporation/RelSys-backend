@@ -1,5 +1,6 @@
 package com.domain.auth.users.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.auth.users.Users;
 import com.domain.auth.users.dtos.UserCompanyOutputDto;
 import com.domain.auth.users.dtos.UserOutputDto;
@@ -24,7 +25,7 @@ import java.util.List;
 public class UserResource {
     @GET
     @Path("/all")
-    @RolesAllowed("GET-USER")
+    @RolesAllowed(Authorities.GET_USER)
     public Response getAllUsers() {
         List<UserOutputDto> users = Users.<Users>findAll()
                 .stream()

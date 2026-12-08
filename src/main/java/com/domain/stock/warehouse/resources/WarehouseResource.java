@@ -1,5 +1,6 @@
 package com.domain.stock.warehouse.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.stock.warehouse.Warehouse;
 import com.domain.stock.warehouse.dtos.WarehouseInputDto;
 import com.domain.stock.warehouse.dtos.WarehouseOutputDto;
@@ -28,7 +29,7 @@ import java.util.List;
 public class WarehouseResource {
     @POST
     @Transactional
-    @RolesAllowed("CREATE-WAREHOUSE")
+    @RolesAllowed(Authorities.POST_WAREHOUSE)
     public Response createWarehouse(
             @RequiredField(entity = Message.Entity.WAREHOUSE, property = Message.Property.DATA)
             @Valid
@@ -47,7 +48,7 @@ public class WarehouseResource {
 
     @GET
     @Path("/all")
-    @RolesAllowed("GET-ALL_WAREHOUSE")
+    @RolesAllowed(Authorities.GET_WAREHOUSE)
     public Response getAllWarehouses() {
         List<WarehouseOutputDto> warehouses = Warehouse.<Warehouse>listAll().stream()
                 .map(WarehouseDtoMapper::toDto)
@@ -59,7 +60,7 @@ public class WarehouseResource {
     @POST
     @Path("/{warehouseId}/location")
     @Transactional
-    @RolesAllowed("CREATE-WAREHOUSE_LOCATION")
+    @RolesAllowed(Authorities.POST_WAREHOUSE_LOCATION)
     public Response createWarehouseLocation(
             @PathParam("warehouseId")
             @RequiredField(entity = Message.Entity.WAREHOUSE)
@@ -90,7 +91,7 @@ public class WarehouseResource {
 
     @GET
     @Path("/{warehouseId}/location/all")
-    @RolesAllowed("GET-ALL_WAREHOUSE_LOCATION")
+    @RolesAllowed(Authorities.GET_WAREHOUSE_LOCATION)
     public Response getAllWarehouseLocations(
             @PathParam("warehouseId")
             @RequiredField(entity = Message.Entity.WAREHOUSE)

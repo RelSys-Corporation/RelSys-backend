@@ -1,5 +1,6 @@
 package com.domain.auth.roles.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.auth.roles.Roles;
 import com.domain.auth.roles.dtos.RoleInputDto;
 import com.domain.auth.roles.dtos.RoleOutputDto;
@@ -33,7 +34,7 @@ public class RoleResource {
 
     @POST
     @Transactional
-    @RolesAllowed("POST-ROLE")
+    @RolesAllowed(Authorities.POST_ROLE)
     public Response createRole(@Valid RoleInputDto dto) {
         Roles role = Roles.create(dto.name());
 
@@ -49,7 +50,7 @@ public class RoleResource {
     @POST
     @Transactional
     @Path("/{id}/permissions")
-    @RolesAllowed("PUT-ROLE_PERMISSION")
+    @RolesAllowed(Authorities.PUT_ROLE_PERMISSION)
     public Response givePermissionsToRole(
             @PathParam("id")
             @RequiredField(entity = Message.Entity.ROLE)
@@ -73,7 +74,7 @@ public class RoleResource {
 
     @GET
     @Path("/all")
-    @RolesAllowed("GET-ROLE")
+    @RolesAllowed(Authorities.GET_ROLE)
     public Response getAllRoles() {
         List<RoleOutputDto> roles = Roles.<Roles>findAll()
                 .list()
@@ -86,7 +87,7 @@ public class RoleResource {
 
     @GET
     @Path("/{id}")
-    @RolesAllowed("GET-ROLE_ID")
+    @RolesAllowed(Authorities.GET_ID_ROLE)
     public Response getRoleById(@PathParam("id") Long id) {
         Roles role = Roles.getByIdOrThrow(id);
 

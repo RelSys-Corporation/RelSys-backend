@@ -1,6 +1,7 @@
 package com.domain.auth.authManager;
 
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.auth.permissions.Permissions;
 import com.domain.auth.roles.Roles;
 import com.domain.auth.rolesPermissions.RolesPermissions;
@@ -31,7 +32,7 @@ public class IdentityAugmentor implements SecurityIdentityAugmentor {
 
                 if (role != null) {
                     RolesPermissions.getPermissionByRole(role)
-                            .forEach(p -> authorities.add(String.format("%s-%s", p.methodName, p.entity.name)));
+                            .forEach(p -> authorities.add(Authorities.of(p.methodName, p.entity.name)));
                 }
             }
 
