@@ -1,5 +1,6 @@
 package com.domain.commercial.product.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.commercial.product.Product;
 import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.commercial.productBatch.dtos.ProductBatchReceiveInputDto;
@@ -29,7 +30,7 @@ public class ProductResource {
     ProductBatchService productBatchService;
 
     @GET
-    @RolesAllowed("GET-ALL_PRODUCT")
+    @RolesAllowed(Authorities.GET_PRODUCT)
     public Response getAllProducts() {
         List<ProductOutputDto> productOutputDtos = Product.<Product>listAll().stream()
                 .map(ProductDtoMapper::toDto)
@@ -40,7 +41,7 @@ public class ProductResource {
 
     @GET
     @Path("/barcode")
-    @RolesAllowed("GET-PRODUCT_BARCODE")
+    @RolesAllowed(Authorities.GET_PRODUCT_BARCODE)
     public Response getProductByBarcode(@QueryParam("barcode") String barcode) {
         Product product = Product.getProductByBarcode(new Barcode(barcode));
         ProductOutputDto productOutputDto = ProductDtoMapper.toDto(product);
@@ -50,7 +51,7 @@ public class ProductResource {
 
     @POST
     @Transactional
-    @RolesAllowed("CREATE-PRODUCT")
+    @RolesAllowed(Authorities.POST_PRODUCT)
     public Response createProduct(ProductInputDto dto) {
         Product product = ProductSupplierService.createProduct(
                 dto.name(),
@@ -72,7 +73,7 @@ public class ProductResource {
     @POST
     @Path("/receive")
     @Transactional
-    @RolesAllowed("CREATE-PRODUCT_BATCH")
+    @RolesAllowed(Authorities.POST_PRODUCT_BATCH)
     public Response createProductBatch(ProductBatchReceiveInputDto dto) {
         ProductBatch productBatch = productBatchService.createProductBatch(
                 dto.productId(),

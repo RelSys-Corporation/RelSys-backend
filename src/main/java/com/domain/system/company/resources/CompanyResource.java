@@ -1,5 +1,6 @@
 package com.domain.system.company.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.system.company.Company;
 import com.domain.system.company.dtos.CompanyInputDto;
 import com.domain.system.company.dtos.CompanyOutputDto;
@@ -30,7 +31,7 @@ public class CompanyResource {
 
     @POST
     @Transactional
-    @RolesAllowed("POST-COMPANY")
+    @RolesAllowed(Authorities.POST_COMPANY)
     public Response createCompany(
             @RequiredField(entity = Message.Entity.COMPANY, property = Message.Property.DATA)
             @Valid

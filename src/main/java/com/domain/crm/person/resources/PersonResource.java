@@ -1,5 +1,6 @@
 package com.domain.crm.person.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.crm.person.Person;
 import com.domain.crm.person.dtos.DigitalPersonInputDto;
 import com.domain.crm.person.dtos.LegalPersonInputDto;
@@ -32,7 +33,7 @@ public class PersonResource {
     @POST
     @Transactional
     @Path("/digital")
-    @RolesAllowed("CREATE-PERSON")
+    @RolesAllowed(Authorities.POST_PERSON)
     public Response createDigitalPerson(
             @RequiredField(entity = Message.Entity.PERSON, property = Message.Property.DATA)
             @Valid
@@ -55,7 +56,7 @@ public class PersonResource {
     @POST
     @Transactional
     @Path("/legal")
-    @RolesAllowed("CREATE-PERSON")
+    @RolesAllowed(Authorities.POST_PERSON)
     public Response createLegalPerson(
             @RequiredField(entity = Message.Entity.PERSON, property = Message.Property.DATA)
             @Valid
@@ -79,7 +80,7 @@ public class PersonResource {
     @POST
     @Transactional
     @Path("/physical")
-    @RolesAllowed("CREATE-PERSON")
+    @RolesAllowed(Authorities.POST_PERSON)
     public Response createPhysicalPerson(
             @RequiredField(entity = Message.Entity.PERSON, property = Message.Property.DATA)
             @Valid
@@ -103,7 +104,7 @@ public class PersonResource {
     @PUT
     @Transactional
     @Path("/{id}/roles")
-    @RolesAllowed("UPDATE-USER_ROLE")
+    @RolesAllowed(Authorities.PUT_PERSON_ROLE)
     public Response updateRoles(@PathParam("id") Long id) {
         return null;
     }

@@ -1,5 +1,6 @@
 package com.domain.stock.stockMovement.resources;
 
+import com.domain.auth.permissions.Authorities;
 import com.domain.commercial.product.Product;
 import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.stock.stockMovement.dtos.ProductBatchStockOutputDto;
@@ -22,7 +23,7 @@ public class StockResource {
 
     @GET
     @Path("/product/{productId}")
-    @RolesAllowed("GET-ALL_PRODUCT")
+    @RolesAllowed(Authorities.GET_STOCK)
     public Response getProductStock(@PathParam("productId") Long productId) {
         Product product = Product.getByIdOrThrow(productId);
 
