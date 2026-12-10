@@ -25,7 +25,18 @@ As permissões seguem o formato `METODO-ENTIDADE`, sempre em maiúsculas (ex.: `
 - Ao adicionar ou renomear uma authority, atualize `Authorities` **e** a migração.
 - O `IdentityAugmentor` materializa as authorities da requisição a partir de `AUTH.PERMISSIONS`.
 
-> **Atenção:** a `V1__schema_creation.sql` foi reescrita para corrigir o catálogo de permissões. Bancos criados com a versão anterior precisam ser recriados (`DROP DATABASE` ou `DROP SCHEMA ... CASCADE`), pois o checksum do Flyway muda e o novo seed não é reaplicado automaticamente.
+> **Atenção:** a `V1__schema_creation.sql` foi reescrita (catálogo de permissões e unificação de origens de documentos). Bancos criados com versões anteriores precisam ser recriados (`DROP DATABASE` ou `DROP SCHEMA ... CASCADE`), pois o checksum do Flyway muda e os novos seeds não são reaplicados automaticamente (`flyway repair` não reaplica seeds).
+
+## Origem de Documentos (`SYSTEM.DOCUMENT_ORIGIN` + `SYSTEM.ORIGIN_POLICY`)
+
+As origens de movimentações de estoque e títulos financeiros foram unificadas no schema `SYSTEM`, substituindo as antigas tabelas `STOCK.STOCK_MOVEMENT_ORIGIN` e `FINANCIAL.FINANCIAL_TITLE_ORIGIN`:
+
+- **`SYSTEM.ORIGIN_POLICY`**: define políticas explícitas por código (`CODE`), indicando se a origem gera financeiro (`GENERATES_FINANCIAL`) e/ou estoque (`GENERATES_STOCK`).
+  - Seed inicial:
+    - `SALE`: `GENERATES_FINANCIAL = TRUE`, `GENERATES_STOCK = TRUE`
+    - `PURCHASE_RECEIPT`: `GENERATES_FINANCIAL = FALSE`, `GENERATES_STOCK = TRUE`
+- **`SYSTEM.DOCUMENT_ORIGIN`**: instância de origem escopada por empresa (`COMPANY_ID`) e associada a uma política (`ORIGIN_POLICY_ID`), sem `DOCUMENT_ID` polimórfico.
+- **Vínculo nos documentos e efeitos**: `COMMERCIAL.SALE`, `COMMERCIAL.PRODUCT_BATCH`, `STOCK.STOCK_MOVEMENT` e `FINANCIAL.FINANCIAL_TITLE` possuem `DOCUMENT_ORIGIN_ID NOT NULL` com FK composta `(DOCUMENT_ORIGIN_ID, COMPANY_ID) -> SYSTEM.DOCUMENT_ORIGIN (ID, COMPANY_ID)`. Todas as parcelas de um `FINANCIAL.FINANCIAL_TITLE_BATCH` compartilham a mesma `DOCUMENT_ORIGIN`.
 
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 

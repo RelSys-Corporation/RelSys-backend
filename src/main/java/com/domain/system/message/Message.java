@@ -69,7 +69,9 @@ public final class Message extends BaseEntity {
         EXPIRATION_DATE,
         FINANCIAL_BATCH,
         BARCODE,
-        STOCK_MOVEMENT;
+        STOCK_MOVEMENT,
+        ORIGIN_POLICY,
+        DOCUMENT_ORIGIN;
 
         Entity(){}
 

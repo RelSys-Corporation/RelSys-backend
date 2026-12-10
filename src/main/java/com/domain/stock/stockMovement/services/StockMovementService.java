@@ -4,9 +4,9 @@ import com.domain.commercial.product.Product;
 import com.domain.stock.movementType.MovementType;
 import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.stock.stockMovement.StockMovement;
-import com.domain.stock.stockMovementOrigin.StockMovementOrigin;
 import com.domain.stock.warehouse.Warehouse;
 import com.domain.stock.warehouseLocation.WarehouseLocation;
+import com.domain.system.documentOrigin.DocumentOrigin;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,6 +27,7 @@ public class StockMovementService {
             Product product,
             Warehouse warehouse,
             WarehouseLocation warehouseLocation,
+            DocumentOrigin documentOrigin,
             BigDecimal quantity) {
         if (productBatch == null || product == null)
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.BATCH));
@@ -35,14 +36,13 @@ public class StockMovementService {
             throw new DomainException(Message.format(Message.Type.NOT_FOUND, Message.Entity.BATCH, productBatch.id));
 
         MovementType movementType = MovementType.getByName(MOVEMENT_PURCHASE_RECEIPT);
-        StockMovementOrigin origin = StockMovementOrigin.createForProductBatch(productBatch);
 
         return StockMovement.create(
                 movementType,
                 product,
                 warehouse,
                 warehouseLocation,
-                origin,
+                documentOrigin,
                 productBatch,
                 quantity
         );
@@ -51,7 +51,7 @@ public class StockMovementService {
     public StockMovement createSaleOutMovement(
             Product product,
             ProductBatch productBatch,
-            StockMovementOrigin stockMovementOrigin,
+            DocumentOrigin documentOrigin,
             Warehouse warehouse,
             WarehouseLocation warehouseLocation,
             BigDecimal quantity) {
@@ -62,7 +62,7 @@ public class StockMovementService {
                 product,
                 warehouse,
                 warehouseLocation,
-                stockMovementOrigin,
+                documentOrigin,
                 productBatch,
                 quantity
         );

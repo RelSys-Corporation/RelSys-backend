@@ -1,18 +1,17 @@
 package com.domain.financial.financialTitle.services;
 
-import com.domain.financial.financialAccount.FinancialAccount;
 import com.domain.financial.financialTitle.FinancialTitle;
 import com.domain.financial.financialTitle.FinancialTitleBatch;
-import com.domain.financial.financialTitle.FinancialTitleOrigin;
-import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleDto;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleOriginDto;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleResultDto;
+import com.domain.system.documentOrigin.DocumentOrigin;
+import com.domain.system.message.Message;
+import com.infrastructure.exceptions.DomainException;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @ApplicationScoped
 public class FinancialTitleService {
@@ -20,6 +19,10 @@ public class FinancialTitleService {
             List<InternalFinancialTitleDto> financialTitleDtos,
             InternalFinancialTitleOriginDto originDto
     ) {
+        if (originDto == null || originDto.documentOrigin() == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.DOCUMENT_ORIGIN));
+
+        DocumentOrigin documentOrigin = originDto.documentOrigin();
         List<FinancialTitle> titles = new ArrayList<>();
         FinancialTitleBatch batch = FinancialTitleBatch.create();
 
@@ -29,6 +32,7 @@ public class FinancialTitleService {
                             dto.financialAccount(),
                             dto.financialTitleInstallment(),
                             batch,
+                            documentOrigin,
                             dto.person(),
                             dto.financialTitleStatus(),
                             dto.value(),
@@ -37,12 +41,6 @@ public class FinancialTitleService {
                             dto.fullPayDate()
                     ));
         }
-
-
-        FinancialTitleOrigin.create(
-                batch,
-                originDto.sale()
-        );
 
         return new InternalFinancialTitleResultDto(titles, batch);
     }
