@@ -4,6 +4,7 @@ import com.domain.financial.financialAccount.FinancialAccount;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.crm.person.Person;
 import com.domain.shared.BaseEntityCompany;
+import com.domain.system.documentOrigin.DocumentOrigin;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.persistence.*;
@@ -24,6 +25,10 @@ public class FinancialTitle extends BaseEntityCompany {
     @ManyToOne
     @JoinColumn(name = "FINANCIAL_TITLE_BATCH_ID", nullable = false)
     public FinancialTitleBatch batch;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "DOCUMENT_ORIGIN_ID", nullable = false)
+    public DocumentOrigin documentOrigin;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "PERSON_ID")
@@ -51,6 +56,7 @@ public class FinancialTitle extends BaseEntityCompany {
             FinancialAccount financialAccount,
             BigDecimal financialTitleInstallment,
             FinancialTitleBatch batch,
+            DocumentOrigin documentOrigin,
             Person person,
             FinancialTitleStatus financialTitleStatus,
             BigDecimal value,
@@ -67,6 +73,9 @@ public class FinancialTitle extends BaseEntityCompany {
         if (batch == null)
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.BATCH));
 
+        if (documentOrigin == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.DOCUMENT_ORIGIN));
+
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0)
             throw new DomainException(Message.format(Message.Type.SHOULD_HAVE, Message.Entity.FINANCIAL_TITLE, Message.Property.VALUE, "mairo que 0"));
 
@@ -79,6 +88,7 @@ public class FinancialTitle extends BaseEntityCompany {
         this.financialAccount = financialAccount;
         this.installment = financialTitleInstallment;
         this.batch = batch;
+        this.documentOrigin = documentOrigin;
         this.person = person;
         this.financialTitleStatus = financialTitleStatus;
         this.value = value;
@@ -91,6 +101,7 @@ public class FinancialTitle extends BaseEntityCompany {
             FinancialAccount financialAccount,
             BigDecimal financialTitleInstallment,
             FinancialTitleBatch batch,
+            DocumentOrigin documentOrigin,
             Person person,
             FinancialTitleStatus financialTitleStatus,
             BigDecimal value,
@@ -102,6 +113,7 @@ public class FinancialTitle extends BaseEntityCompany {
                 financialAccount,
                 financialTitleInstallment,
                 batch,
+                documentOrigin,
                 person,
                 financialTitleStatus,
                 value,

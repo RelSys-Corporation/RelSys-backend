@@ -7,12 +7,13 @@ import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.commercial.productBatch.services.ProductBatchService;
 import com.domain.stock.stockMovement.StockMovement;
 import com.domain.stock.stockMovement.services.StockMovementService;
-import com.domain.stock.stockMovementOrigin.StockMovementOrigin;
 import com.domain.commercial.sale.Sale;
 import com.domain.commercial.sale.constant.saleStatus.SaleStatus;
 import com.domain.commercial.sale.dtos.ProductSaleInputDto;
 import com.domain.commercial.sale.productSale.ProductSale;
 import com.domain.stock.productSaleBatch.ProductSaleBatch;
+import com.domain.system.documentOrigin.DocumentOrigin;
+import com.domain.system.originPolicy.OriginPolicy;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -38,15 +39,15 @@ public class SaleService {
         Client client = Client.getById(clientId);
         PaymentMethod paymentMethod = PaymentMethod.getByIdOrThrow(paymentMethodId);
         SaleStatus saleStatus = SaleStatus.of(SaleStatus.Type.PROCESSED);
+        DocumentOrigin saleOrigin = DocumentOrigin.create(OriginPolicy.Code.SALE);
 
         Sale sale = Sale.create(
                 client,
                 paymentMethod,
                 saleDiscountPercentage,
-                saleStatus
+                saleStatus,
+                saleOrigin
         );
-
-        StockMovementOrigin saleOrigin = StockMovementOrigin.createForSale(sale);
 
         List<ProductSale> productSales = new ArrayList<>();
 
@@ -65,7 +66,7 @@ public class SaleService {
         return sale;
     }
 
-    private List<ProductSaleBatch> createProductSaleBatch(ProductSale productSale, StockMovementOrigin saleOrigin) {
+    private List<ProductSaleBatch> createProductSaleBatch(ProductSale productSale, DocumentOrigin saleOrigin) {
         List<ProductSaleBatch> productSaleBatches = new ArrayList<>();
 
         BigDecimal quantityToDeduct = productSale.quantity;

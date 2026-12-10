@@ -1,8 +1,8 @@
 package com.domain.financial.financialTitle.dtos.internal;
 
-import com.domain.commercial.sale.Sale;
+import com.domain.system.documentOrigin.DocumentOrigin;
 
 public record InternalFinancialTitleOriginDto(
-        Sale sale
+        DocumentOrigin documentOrigin
 ) {
 }

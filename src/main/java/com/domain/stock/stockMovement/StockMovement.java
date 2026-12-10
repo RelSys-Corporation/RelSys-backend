@@ -4,9 +4,9 @@ import com.domain.commercial.product.Product;
 import com.domain.shared.BaseEntityCompany;
 import com.domain.stock.movementType.MovementType;
 import com.domain.commercial.productBatch.ProductBatch;
-import com.domain.stock.stockMovementOrigin.StockMovementOrigin;
 import com.domain.stock.warehouse.Warehouse;
 import com.domain.stock.warehouseLocation.WarehouseLocation;
+import com.domain.system.documentOrigin.DocumentOrigin;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.persistence.*;
@@ -34,8 +34,8 @@ public class StockMovement extends BaseEntityCompany {
     public WarehouseLocation warehouseLocation;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "STOCK_MOVEMENT_ORIGIN_ID", nullable = false)
-    public StockMovementOrigin stockMovementOrigin;
+    @JoinColumn(name = "DOCUMENT_ORIGIN_ID", nullable = false)
+    public DocumentOrigin documentOrigin;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "PRODUCT_BATCH_ID")
@@ -54,7 +54,7 @@ public class StockMovement extends BaseEntityCompany {
             Product product,
             Warehouse warehouse,
             WarehouseLocation warehouseLocation,
-            StockMovementOrigin stockMovementOrigin,
+            DocumentOrigin documentOrigin,
             ProductBatch productBatch,
             BigDecimal quantity) {
         if (movementType == null)
@@ -69,8 +69,8 @@ public class StockMovement extends BaseEntityCompany {
         if (warehouseLocation == null)
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.WAREHOUSE_LOCATION));
 
-        if (stockMovementOrigin == null)
-            throw new DomainException("A origem do movimento de estoque deve ser informada.");
+        if (documentOrigin == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.DOCUMENT_ORIGIN));
 
         if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0)
             throw new DomainException(Message.format(Message.Type.SHOULD_HAVE, Message.Entity.STOCK_MOVEMENT, Message.Property.AMOUNT, "maior que 0"));
@@ -79,7 +79,7 @@ public class StockMovement extends BaseEntityCompany {
         this.product = product;
         this.warehouse = warehouse;
         this.warehouseLocation = warehouseLocation;
-        this.stockMovementOrigin = stockMovementOrigin;
+        this.documentOrigin = documentOrigin;
         this.productBatch = productBatch;
         this.quantity = quantity;
         this.movementDate = LocalDateTime.now();
@@ -90,7 +90,7 @@ public class StockMovement extends BaseEntityCompany {
             Product product,
             Warehouse warehouse,
             WarehouseLocation warehouseLocation,
-            StockMovementOrigin stockMovementOrigin,
+            DocumentOrigin documentOrigin,
             ProductBatch productBatch,
             BigDecimal quantity) {
         StockMovement stockMovement = new StockMovement(
@@ -98,7 +98,7 @@ public class StockMovement extends BaseEntityCompany {
                 product,
                 warehouse,
                 warehouseLocation,
-                stockMovementOrigin,
+                documentOrigin,
                 productBatch,
                 quantity
         );

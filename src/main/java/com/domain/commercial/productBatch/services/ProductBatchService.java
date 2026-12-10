@@ -8,7 +8,9 @@ import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.stock.stockMovement.services.StockMovementService;
 import com.domain.stock.warehouse.Warehouse;
 import com.domain.stock.warehouseLocation.WarehouseLocation;
+import com.domain.system.documentOrigin.DocumentOrigin;
 import com.domain.system.message.Message;
+import com.domain.system.originPolicy.OriginPolicy;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -42,10 +44,13 @@ public class ProductBatchService {
         if (!warehouseLocation.warehouse.id.equals(warehouse.id))
             throw new DomainException(Message.format(Message.Type.NOT_FOUND, Message.Entity.WAREHOUSE_LOCATION, warehouseLocationId));
 
+        DocumentOrigin purchaseOrigin = DocumentOrigin.create(OriginPolicy.Code.PURCHASE_RECEIPT);
+
         ProductBatch productBatch = ProductBatch.create(
                 productSupplier,
                 purchasePrice,
-                expirationDate
+                expirationDate,
+                purchaseOrigin
         );
 
         stockMovementService.createPurchaseReceiptMovement(
@@ -53,6 +58,7 @@ public class ProductBatchService {
                 product,
                 warehouse,
                 warehouseLocation,
+                purchaseOrigin,
                 quantity
         );
 
