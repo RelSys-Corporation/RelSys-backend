@@ -1,7 +1,7 @@
 package com.domain.financial.cashMovement;
 
 import com.domain.financial.cashProcess.CashProcess;
-import com.domain.financial.financialAccount.FinancialAccount;
+import com.domain.financial.treasuryAccount.TreasuryAccount;
 import com.domain.shared.BaseEntityCompany;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.DomainException;
@@ -19,8 +19,8 @@ public class CashMovement extends BaseEntityCompany {
     public CashProcess cashProcess;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "FINANCIAL_ACCOUNT_ID", nullable = false)
-    public FinancialAccount financialAccount;
+    @JoinColumn(name = "TREASURY_ACCOUNT_ID", nullable = false)
+    public TreasuryAccount treasuryAccount;
 
     @Column(name = "FLUX_ACRONYM", nullable = false)
     public String fluxAcronym;
@@ -35,7 +35,7 @@ public class CashMovement extends BaseEntityCompany {
 
     private CashMovement(
             CashProcess cashProcess,
-            FinancialAccount financialAccount,
+            TreasuryAccount treasuryAccount,
             String fluxAcronym,
             BigDecimal value,
             LocalDateTime movementDate
@@ -43,8 +43,8 @@ public class CashMovement extends BaseEntityCompany {
         if (cashProcess == null)
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.CASH_MOVEMENT));
 
-        if (financialAccount == null)
-            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.FINANCIAL_ACCOUNT));
+        if (treasuryAccount == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.TREASURY_ACCOUNT));
 
         if (fluxAcronym == null || fluxAcronym.isBlank() || !List.of("I", "O").contains(fluxAcronym))
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.FLUX, Message.Property.DIRECTION));
@@ -53,7 +53,7 @@ public class CashMovement extends BaseEntityCompany {
             throw new DomainException(Message.format(Message.Type.SHOULD_HAVE, Message.Entity.CASH_MOVEMENT, Message.Property.VALUE, "maior que 0"));
 
         this.cashProcess = cashProcess;
-        this.financialAccount = financialAccount;
+        this.treasuryAccount = treasuryAccount;
         this.fluxAcronym = fluxAcronym;
         this.value = value;
         this.movementDate = (movementDate == null ? LocalDateTime.now() : movementDate);
@@ -61,14 +61,14 @@ public class CashMovement extends BaseEntityCompany {
 
     public static CashMovement create(
             CashProcess cashProcess,
-            FinancialAccount financialAccount,
+            TreasuryAccount treasuryAccount,
             String fluxAcronym,
             BigDecimal value,
             LocalDateTime movementDate
     ) {
         CashMovement cashMovement = new CashMovement(
                 cashProcess,
-                financialAccount,
+                treasuryAccount,
                 fluxAcronym,
                 value,
                 movementDate

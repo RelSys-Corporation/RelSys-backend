@@ -6,6 +6,7 @@ import com.domain.financial.cashProcess.CashProcess;
 import com.domain.financial.cashProcess.dtos.internal.InternalCashProcessItemDto;
 import com.domain.financial.cashProcess.services.CashProcessService;
 import com.domain.financial.financialAccount.FinancialAccount;
+import com.domain.financial.treasuryAccount.TreasuryAccount;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleDto;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleOriginDto;
@@ -31,7 +32,7 @@ public class FinancialService {
 
     public CashMovement simpleSaleFinancialProcess(
             FinancialAccount financialAccount,
-            FinancialAccount receiveAccount,
+            TreasuryAccount treasuryAccount,
             Person person,
             BigDecimal value,
             InternalFinancialTitleOriginDto originDto,
@@ -66,9 +67,14 @@ public class FinancialService {
                 List.of(itemDto)
         );
 
+        TreasuryAccount targetTreasuryAccount = treasuryAccount != null
+                ? treasuryAccount
+                : paymentMethod.treasuryAccount;
+
         return cashMovementService.createCashMovement(
                 cashProcess,
-                receiveAccount
+                targetTreasuryAccount,
+                (financialAccount.fluxAcronym.equals("R") ? "I" : "O")
         );
     }
 }

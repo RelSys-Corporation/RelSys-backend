@@ -59,5 +59,56 @@ class FlywaySchemaIntegrationTest extends AbstractIntegrationTest {
         assertEquals(2L, saleStatuses);
         assertEquals(2L, paymentMethodTypes);
         assertEquals(4L, financialTitleStatuses);
+
+        Long treasuryEntityCount = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM SYSTEM.MESSAGE_ENTITY
+                 WHERE NAME = 'TREASURY_ACCOUNT'
+                """).getSingleResult()).longValue();
+        assertEquals(1L, treasuryEntityCount);
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> treasuryAccountColumns = em.createNativeQuery("""
+                SELECT column_name, is_nullable, column_default
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'treasury_account'
+                   AND column_name IN ('name', 'active')
+                 ORDER BY column_name
+                """).getResultList();
+        assertEquals(2, treasuryAccountColumns.size());
+        assertEquals("active", treasuryAccountColumns.get(0)[0]);
+        assertEquals("NO", treasuryAccountColumns.get(0)[1]);
+        assertNotNull(treasuryAccountColumns.get(0)[2]);
+        assertTrue(treasuryAccountColumns.get(0)[2].toString().contains("true"));
+        assertEquals("name", treasuryAccountColumns.get(1)[0]);
+        assertEquals("NO", treasuryAccountColumns.get(1)[1]);
+
+        String paymentMethodTreasuryNullable = (String) em.createNativeQuery("""
+                SELECT is_nullable
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'payment_method'
+                   AND column_name = 'treasury_account_id'
+                """).getSingleResult();
+        assertEquals("YES", paymentMethodTreasuryNullable);
+
+        String cashMovementTreasuryNullable = (String) em.createNativeQuery("""
+                SELECT is_nullable
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'cash_movement'
+                   AND column_name = 'treasury_account_id'
+                """).getSingleResult();
+        assertEquals("NO", cashMovementTreasuryNullable);
+
+        Long cashMovementLegacyFinancialAccountCount = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'cash_movement'
+                   AND column_name = 'financial_account_id'
+                """).getSingleResult()).longValue();
+        assertEquals(0L, cashMovementLegacyFinancialAccountCount);
     }
 }

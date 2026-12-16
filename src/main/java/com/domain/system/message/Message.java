@@ -61,6 +61,7 @@ public final class Message extends BaseEntity {
         CASH_PROCESS,
         FINANCIAL_TITLE,
         FINANCIAL_ACCOUNT,
+        TREASURY_ACCOUNT,
         CASH_MOVEMENT,
         PAYMENT,
         DISCOUNT,
