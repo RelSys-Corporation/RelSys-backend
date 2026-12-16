@@ -1,5 +1,6 @@
 package com.domain.financial.paymentMethod;
 
+import com.domain.financial.treasuryAccount.TreasuryAccount;
 import com.domain.shared.BaseEntityCompany;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.NotFoundException;
@@ -13,6 +14,10 @@ public class PaymentMethod extends BaseEntityCompany {
 
     @Column(name = "ACRONYM", length = 2, nullable = false, unique = true)
     public String acronym;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "TREASURY_ACCOUNT_ID")
+    public TreasuryAccount treasuryAccount;
 
     protected PaymentMethod() {};
 

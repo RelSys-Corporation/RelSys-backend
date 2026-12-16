@@ -35,6 +35,7 @@ public class TestDataSeeder {
                     FINANCIAL.FINANCIAL_TITLE_BATCH,
                     FINANCIAL.FINANCIAL_ACCOUNT,
                     FINANCIAL.PAYMENT_METHOD,
+                    FINANCIAL.TREASURY_ACCOUNT,
                     STOCK.PRODUCT_SALE_BATCH,
                     STOCK.STOCK_MOVEMENT,
                     COMMERCIAL.PRODUCT_SALE,
@@ -150,15 +151,51 @@ public class TestDataSeeder {
     }
 
     @Transactional
-    public Long insertPaymentMethod(Long companyId, String name, String acronym) {
+    public Long insertTreasuryAccount(Long companyId, String name) {
+        return insertTreasuryAccount(companyId, name, true);
+    }
+
+    @Transactional
+    public Long insertTreasuryAccount(Long companyId, String name, boolean active) {
         return ((Number) em.createNativeQuery("""
-                        INSERT INTO FINANCIAL.PAYMENT_METHOD (COMPANY_ID, NAME, ACRONYM, PAYMENT_METHOD_TYPE_ID)
-                        VALUES (:companyId, :name, :acronym, 1)
+                        INSERT INTO FINANCIAL.TREASURY_ACCOUNT (COMPANY_ID, NAME, ACTIVE)
+                        VALUES (:companyId, :name, :active)
+                        RETURNING ID
+                        """)
+                .setParameter("companyId", companyId)
+                .setParameter("name", name)
+                .setParameter("active", active)
+                .getSingleResult()).longValue();
+    }
+
+    @Transactional
+    public Long insertPaymentMethod(Long companyId, String name, String acronym) {
+        return insertPaymentMethod(companyId, name, acronym, null);
+    }
+
+    @Transactional
+    public Long insertPaymentMethod(Long companyId, String name, String acronym, Long treasuryAccountId) {
+        if (treasuryAccountId == null) {
+            return ((Number) em.createNativeQuery("""
+                            INSERT INTO FINANCIAL.PAYMENT_METHOD (COMPANY_ID, NAME, ACRONYM, PAYMENT_METHOD_TYPE_ID)
+                            VALUES (:companyId, :name, :acronym, 1)
+                            RETURNING ID
+                            """)
+                    .setParameter("companyId", companyId)
+                    .setParameter("name", name)
+                    .setParameter("acronym", acronym)
+                    .getSingleResult()).longValue();
+        }
+
+        return ((Number) em.createNativeQuery("""
+                        INSERT INTO FINANCIAL.PAYMENT_METHOD (COMPANY_ID, NAME, ACRONYM, PAYMENT_METHOD_TYPE_ID, TREASURY_ACCOUNT_ID)
+                        VALUES (:companyId, :name, :acronym, 1, :treasuryAccountId)
                         RETURNING ID
                         """)
                 .setParameter("companyId", companyId)
                 .setParameter("name", name)
                 .setParameter("acronym", acronym)
+                .setParameter("treasuryAccountId", treasuryAccountId)
                 .getSingleResult()).longValue();
     }
 

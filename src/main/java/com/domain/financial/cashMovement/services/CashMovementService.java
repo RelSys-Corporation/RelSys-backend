@@ -2,7 +2,7 @@ package com.domain.financial.cashMovement.services;
 
 import com.domain.financial.cashMovement.CashMovement;
 import com.domain.financial.cashProcess.CashProcess;
-import com.domain.financial.financialAccount.FinancialAccount;
+import com.domain.financial.treasuryAccount.TreasuryAccount;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.time.LocalDateTime;
@@ -11,12 +11,13 @@ import java.time.LocalDateTime;
 public class CashMovementService {
     public CashMovement createCashMovement(
             CashProcess cashProcess,
-            FinancialAccount financialAccount
+            TreasuryAccount treasuryAccount,
+            String fluxAcronym
     ) {
         return CashMovement.create(
                 cashProcess,
-                financialAccount,
-                (financialAccount.fluxAcronym.equals("R") ? "I" : "O"),
+                treasuryAccount,
+                fluxAcronym,
                 cashProcess.totalValue,
                 LocalDateTime.now()
         );

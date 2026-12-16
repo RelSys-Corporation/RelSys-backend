@@ -12,6 +12,7 @@ import com.domain.financial.financialTitle.FinancialTitle;
 import com.domain.financial.financialTitle.FinancialTitleBatch;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.financial.paymentMethod.PaymentMethod;
+import com.domain.financial.treasuryAccount.TreasuryAccount;
 import com.domain.stock.movementType.MovementType;
 import com.domain.stock.productSaleBatch.ProductSaleBatch;
 import com.domain.stock.stockMovement.StockMovement;
@@ -177,18 +178,33 @@ class DomainInvariantsTest {
             ));
             assertThrows(DomainException.class, () -> CashMovement.create(
                     mock(CashProcess.class),
-                    mock(FinancialAccount.class),
+                    null,
+                    "I",
+                    new BigDecimal("10.00"),
+                    LocalDateTime.now()
+            ));
+            assertThrows(DomainException.class, () -> CashMovement.create(
+                    mock(CashProcess.class),
+                    mock(TreasuryAccount.class),
                     "X",
                     new BigDecimal("10.00"),
                     LocalDateTime.now()
             ));
             assertThrows(DomainException.class, () -> CashMovement.create(
                     mock(CashProcess.class),
-                    mock(FinancialAccount.class),
+                    mock(TreasuryAccount.class),
                     "I",
                     BigDecimal.ZERO,
                     LocalDateTime.now()
             ));
+        }
+    }
+
+    @Test
+    void treasuryAccountShouldRejectBlankOrNullName() {
+        try (MockedStatic<Message> ignored = MessageMockSupport.mockMessageFormat()) {
+            assertThrows(DomainException.class, () -> TreasuryAccount.create(null));
+            assertThrows(DomainException.class, () -> TreasuryAccount.create("   "));
         }
     }
 }
