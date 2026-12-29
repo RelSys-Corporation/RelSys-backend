@@ -15,6 +15,7 @@ public record SaleInputDto(
         Long paymentMethodId,
         BigDecimal discountPercentage,
         @RequiredField(entity = Message.Entity.PRODUCT)
-        List<@Valid ProductSaleInputDto> products
+        List<@Valid ProductSaleInputDto> products,
+        List<@Valid SaleInstallmentInputDto> installments
 ) {
 }

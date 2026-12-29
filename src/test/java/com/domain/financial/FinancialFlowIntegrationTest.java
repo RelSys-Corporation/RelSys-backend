@@ -6,6 +6,9 @@ import com.domain.financial.cashProcess.CashProcess;
 import com.domain.financial.cashProcess.dtos.internal.InternalCashProcessItemDto;
 import com.domain.financial.cashProcess.services.CashProcessService;
 import com.domain.accounting.ledgerAccount.LedgerAccount;
+import com.domain.financial.dtos.internal.InternalPaymentInputDto;
+import com.domain.financial.dtos.internal.InternalPaymentInstallmentDto;
+import com.domain.financial.dtos.internal.InternalPaymentResultDto;
 import com.domain.financial.financialTitle.FinancialTitle;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleDto;
@@ -13,10 +16,12 @@ import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleO
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleResultDto;
 import com.domain.financial.financialTitle.services.FinancialTitleService;
 import com.domain.financial.paymentMethod.PaymentMethod;
+import com.domain.financial.services.FinancialService;
 import com.domain.financial.treasuryAccount.TreasuryAccount;
 import com.domain.system.company.Company;
 import com.domain.system.documentOrigin.DocumentOrigin;
 import com.domain.system.originPolicy.OriginPolicy;
+import com.infrastructure.exceptions.DomainException;
 import com.testsupport.AbstractIntegrationTest;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
@@ -52,6 +57,9 @@ class FinancialFlowIntegrationTest extends AbstractIntegrationTest {
 
     @Inject
     CashMovementService cashMovementService;
+
+    @Inject
+    FinancialService financialService;
 
     @Test
     void shouldExecuteTitleToCashProcessToCashMovementForReceivableAndPayable() {
@@ -127,6 +135,147 @@ class FinancialFlowIntegrationTest extends AbstractIntegrationTest {
         assertDoesNotThrow(() ->
                 insertFinancialTitle(company.id, accountId, batchId, originId, new BigDecimal("100.00"), new BigDecimal("100.00"))
         );
+    }
+
+    @Test
+    void shouldOrchestrateSinglePaymentGeneratingTitleCashProcessAndCashMovement() {
+        Company company = seeder.createCompany("Orquestrador Single LTDA", "OS", true);
+        Long ledgerAccountId = seeder.insertLedgerAccount(company.id, "Receita Vendas", "R");
+        Long treasuryAccountId = seeder.insertTreasuryAccount(company.id, "Caixa Loja");
+        Long paymentMethodId = seeder.insertPaymentMethod(company.id, "PIX", "PX", "SINGLE", treasuryAccountId);
+
+        when(jwt.containsClaim("companyId")).thenReturn(true);
+        when(jwt.getClaim("companyId")).thenReturn(company.id);
+
+        InternalPaymentResultDto result = executeOrchestratedPayment(
+                ledgerAccountId,
+                paymentMethodId,
+                null,
+                new BigDecimal("120.00"),
+                null
+        );
+
+        assertNotNull(result.titleResult());
+        assertNotNull(result.titleResult().batch().id);
+        assertEquals(1, result.titleResult().financialTitle().size());
+        FinancialTitle title = result.titleResult().financialTitle().getFirst();
+        assertEquals(0, new BigDecimal("120.00").compareTo(title.value));
+        assertEquals(0, BigDecimal.ZERO.compareTo(title.paidValue));
+        assertEquals("PENDING", title.financialTitleStatus.name);
+        assertNotNull(result.cashProcess());
+        assertNotNull(result.cashMovement());
+        assertEquals("I", result.cashMovement().fluxAcronym);
+        assertEquals(treasuryAccountId, result.cashMovement().treasuryAccount.id);
+        assertEquals(0, new BigDecimal("120.00").compareTo(result.cashMovement().value));
+    }
+
+    @Test
+    void shouldOrchestrateDeferredPaymentGeneratingMultipleInstallmentTitlesInSameBatch() {
+        Company company = seeder.createCompany("Orquestrador Deferred LTDA", "OD", true);
+        Long ledgerAccountId = seeder.insertLedgerAccount(company.id, "Receita Parcelada", "R");
+        Long paymentMethodId = seeder.insertPaymentMethod(company.id, "Crediário", "CR", "DEFERRED", null);
+
+        when(jwt.containsClaim("companyId")).thenReturn(true);
+        when(jwt.getClaim("companyId")).thenReturn(company.id);
+
+        LocalDateTime due1 = LocalDateTime.now().plusDays(30);
+        LocalDateTime due2 = LocalDateTime.now().plusDays(60);
+        LocalDateTime due3 = LocalDateTime.now().plusDays(90);
+
+        List<InternalPaymentInstallmentDto> installments = List.of(
+                new InternalPaymentInstallmentDto(BigDecimal.ONE, new BigDecimal("100.00"), due1),
+                new InternalPaymentInstallmentDto(new BigDecimal("2"), new BigDecimal("100.00"), due2),
+                new InternalPaymentInstallmentDto(new BigDecimal("3"), new BigDecimal("100.00"), due3)
+        );
+
+        InternalPaymentResultDto result = executeOrchestratedPayment(
+                ledgerAccountId,
+                paymentMethodId,
+                null,
+                new BigDecimal("300.00"),
+                installments
+        );
+
+        assertNotNull(result.titleResult());
+        assertNotNull(result.titleResult().batch().id);
+        assertEquals(3, result.titleResult().financialTitle().size());
+        assertNull(result.cashProcess());
+        assertNull(result.cashMovement());
+
+        Long batchId = result.titleResult().batch().id;
+        for (int i = 0; i < 3; i++) {
+            FinancialTitle title = result.titleResult().financialTitle().get(i);
+            assertEquals(batchId, title.batch.id);
+            assertEquals(0, BigDecimal.valueOf(i + 1L).compareTo(title.installment));
+            assertEquals(0, new BigDecimal("100.00").compareTo(title.value));
+            assertEquals(0, BigDecimal.ZERO.compareTo(title.paidValue));
+            assertEquals("PENDING", title.financialTitleStatus.name);
+        }
+    }
+
+    @Test
+    void shouldRejectDeferredPaymentWithMissingOrMismatchedInstallments() {
+        Company company = seeder.createCompany("Orquestrador Erro LTDA", "OE", true);
+        Long ledgerAccountId = seeder.insertLedgerAccount(company.id, "Receita Erro", "R");
+        Long paymentMethodId = seeder.insertPaymentMethod(company.id, "Boleto Prazo", "BP", "DEFERRED", null);
+
+        when(jwt.containsClaim("companyId")).thenReturn(true);
+        when(jwt.getClaim("companyId")).thenReturn(company.id);
+
+        assertThrows(DomainException.class, () -> executeOrchestratedPayment(
+                ledgerAccountId,
+                paymentMethodId,
+                null,
+                new BigDecimal("200.00"),
+                List.of()
+        ));
+
+        List<InternalPaymentInstallmentDto> mismatched = List.of(
+                new InternalPaymentInstallmentDto(BigDecimal.ONE, new BigDecimal("80.00"), LocalDateTime.now().plusDays(30)),
+                new InternalPaymentInstallmentDto(new BigDecimal("2"), new BigDecimal("80.00"), LocalDateTime.now().plusDays(60))
+        );
+
+        assertThrows(DomainException.class, () -> executeOrchestratedPayment(
+                ledgerAccountId,
+                paymentMethodId,
+                null,
+                new BigDecimal("200.00"),
+                mismatched
+        ));
+    }
+
+    @ActivateRequestContext
+    @Transactional
+    InternalPaymentResultDto executeOrchestratedPayment(
+            Long ledgerAccountId,
+            Long paymentMethodId,
+            Long treasuryAccountId,
+            BigDecimal totalValue,
+            List<InternalPaymentInstallmentDto> installments
+    ) {
+        LedgerAccount account = LedgerAccount.findById(ledgerAccountId);
+        PaymentMethod paymentMethod = PaymentMethod.getByIdOrThrow(paymentMethodId);
+        TreasuryAccount treasuryAccount = treasuryAccountId != null ? TreasuryAccount.getByIdOrThrow(treasuryAccountId) : null;
+        DocumentOrigin origin = DocumentOrigin.create(OriginPolicy.Code.SALE);
+
+        InternalPaymentResultDto result = financialService.processPayment(new InternalPaymentInputDto(
+                account,
+                treasuryAccount,
+                null,
+                paymentMethod,
+                new InternalFinancialTitleOriginDto(origin),
+                totalValue,
+                installments
+        ));
+
+        for (FinancialTitle title : result.titleResult().financialTitle()) {
+            assertNotNull(title.financialTitleStatus.name);
+            assertNotNull(title.batch.id);
+        }
+        if (result.cashMovement() != null) {
+            assertNotNull(result.cashMovement().treasuryAccount.id);
+        }
+        return result;
     }
 
     @ActivateRequestContext
