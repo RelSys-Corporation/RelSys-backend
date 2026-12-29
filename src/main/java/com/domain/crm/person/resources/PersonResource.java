@@ -5,6 +5,8 @@ import com.domain.crm.person.Person;
 import com.domain.crm.person.dtos.DigitalPersonInputDto;
 import com.domain.crm.person.dtos.LegalPersonInputDto;
 import com.domain.crm.person.dtos.PersonOutputDto;
+import com.domain.crm.person.dtos.PersonRolesInputDto;
+import com.domain.crm.person.dtos.PersonRolesOutputDto;
 import com.domain.crm.person.dtos.PhysicalPersonInputDto;
 import com.domain.crm.person.mappers.PersonDtoMapper;
 import com.domain.crm.person.services.PersonService;
@@ -105,7 +107,14 @@ public class PersonResource {
     @Transactional
     @Path("/{id}/roles")
     @RolesAllowed(Authorities.PUT_PERSON_ROLE)
-    public Response updateRoles(@PathParam("id") Long id) {
-        return null;
+    public Response updateRoles(
+            @PathParam("id") Long id,
+            @RequiredField(entity = Message.Entity.PERSON, property = Message.Property.DATA)
+            @Valid
+            PersonRolesInputDto dto
+    ) {
+        PersonRolesOutputDto outputDto = personService.updateRoles(id, dto.client(), dto.supplier());
+
+        return Response.ok(outputDto).build();
     }
 }
