@@ -5,11 +5,9 @@ import com.domain.commercial.product.Product;
 import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.commercial.productBatch.dtos.ProductBatchReceiveInputDto;
 import com.domain.commercial.productBatch.dtos.ProductBatchReceiveOutputDto;
-import com.domain.commercial.productBatch.mappers.ProductBatchDtoMapper;
 import com.domain.commercial.productBatch.services.ProductBatchService;
 import com.domain.commercial.product.dtos.ProductInputDto;
 import com.domain.commercial.product.dtos.ProductOutputDto;
-import com.domain.commercial.product.mappers.ProductDtoMapper;
 import com.domain.commercial.product.suppliers.productSupplier.services.ProductSupplierService;
 import com.domain.shared.valueObjects.barcode.Barcode;
 import jakarta.annotation.security.RolesAllowed;
@@ -33,7 +31,7 @@ public class ProductResource {
     @RolesAllowed(Authorities.GET_PRODUCT)
     public Response getAllProducts() {
         List<ProductOutputDto> productOutputDtos = Product.<Product>listAll().stream()
-                .map(ProductDtoMapper::toDto)
+                .map(ProductOutputDto::from)
                 .toList();
 
         return Response.ok(productOutputDtos).build();
@@ -44,7 +42,7 @@ public class ProductResource {
     @RolesAllowed(Authorities.GET_PRODUCT_BARCODE)
     public Response getProductByBarcode(@QueryParam("barcode") String barcode) {
         Product product = Product.getProductByBarcode(new Barcode(barcode));
-        ProductOutputDto productOutputDto = ProductDtoMapper.toDto(product);
+        ProductOutputDto productOutputDto = ProductOutputDto.from(product);
 
         return Response.ok(product).build();
     }
@@ -60,7 +58,7 @@ public class ProductResource {
                 dto.supplierId()
         );
 
-        ProductOutputDto productDto = ProductDtoMapper.toDto(product);
+        ProductOutputDto productDto = ProductOutputDto.from(product);
 
         URI uri = URI.create("/product/" + productDto.id());
 
@@ -85,7 +83,7 @@ public class ProductResource {
                 dto.expirationDate()
         );
 
-        ProductBatchReceiveOutputDto productBatchDto = ProductBatchDtoMapper.toDto(productBatch);
+        ProductBatchReceiveOutputDto productBatchDto = ProductBatchReceiveOutputDto.from(productBatch);
 
         URI uri = URI.create("/productBatch/" + productBatchDto.id());
 

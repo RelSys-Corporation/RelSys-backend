@@ -8,7 +8,6 @@ import com.domain.crm.person.dtos.PersonOutputDto;
 import com.domain.crm.person.dtos.PersonRolesInputDto;
 import com.domain.crm.person.dtos.PersonRolesOutputDto;
 import com.domain.crm.person.dtos.PhysicalPersonInputDto;
-import com.domain.crm.person.mappers.PersonDtoMapper;
 import com.domain.crm.person.services.PersonService;
 import com.domain.crm.person.subtype.LegalPerson;
 import com.domain.crm.person.subtype.PhysicalPerson;
@@ -46,7 +45,7 @@ public class PersonResource {
                 dto.email()
         );
 
-        PersonOutputDto personOutputDto = PersonDtoMapper.toDto(person);
+        PersonOutputDto personOutputDto = PersonOutputDto.from(person);
 
         URI uri = URI.create("/person/" + personOutputDto.id());
 
@@ -70,7 +69,7 @@ public class PersonResource {
                 dto.cnpj()
         );
 
-        PersonOutputDto personOutputDto = PersonDtoMapper.toDto(person);
+        PersonOutputDto personOutputDto = PersonOutputDto.from(person);
 
         URI uri = URI.create("/person/" + personOutputDto.id());
 
@@ -94,7 +93,7 @@ public class PersonResource {
                 dto.cpf()
         );
 
-        PersonOutputDto personOutputDto = PersonDtoMapper.toDto(person);
+        PersonOutputDto personOutputDto = PersonOutputDto.from(person);
 
         URI uri = URI.create("/person/" + personOutputDto.id());
 

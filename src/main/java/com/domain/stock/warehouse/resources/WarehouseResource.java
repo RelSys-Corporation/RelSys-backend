@@ -4,11 +4,9 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.stock.warehouse.Warehouse;
 import com.domain.stock.warehouse.dtos.WarehouseInputDto;
 import com.domain.stock.warehouse.dtos.WarehouseOutputDto;
-import com.domain.stock.warehouse.mappers.WarehouseDtoMapper;
 import com.domain.stock.warehouseLocation.WarehouseLocation;
 import com.domain.stock.warehouseLocation.dtos.WarehouseLocationInputDto;
 import com.domain.stock.warehouseLocation.dtos.WarehouseLocationOutputDto;
-import com.domain.stock.warehouseLocation.mappers.WarehouseLocationDtoMapper;
 import com.domain.system.message.Message;
 import com.infrastructure.annotations.RequiredField;
 import jakarta.annotation.security.RolesAllowed;
@@ -37,7 +35,7 @@ public class WarehouseResource {
     ) {
         Warehouse warehouse = Warehouse.create(dto.name());
 
-        WarehouseOutputDto warehouseDto = WarehouseDtoMapper.toDto(warehouse);
+        WarehouseOutputDto warehouseDto = WarehouseOutputDto.from(warehouse);
 
         URI uri = URI.create("/warehouse/" + warehouseDto.id());
 
@@ -51,7 +49,7 @@ public class WarehouseResource {
     @RolesAllowed(Authorities.GET_WAREHOUSE)
     public Response getAllWarehouses() {
         List<WarehouseOutputDto> warehouses = Warehouse.<Warehouse>listAll().stream()
-                .map(WarehouseDtoMapper::toDto)
+                .map(WarehouseOutputDto::from)
                 .toList();
 
         return Response.ok(warehouses).build();
@@ -80,7 +78,7 @@ public class WarehouseResource {
                 dto.active() != null ? dto.active() : true
         );
 
-        WarehouseLocationOutputDto warehouseLocationDto = WarehouseLocationDtoMapper.toDto(warehouseLocation);
+        WarehouseLocationOutputDto warehouseLocationDto = WarehouseLocationOutputDto.from(warehouseLocation);
 
         URI uri = URI.create("/warehouse/" + warehouseId + "/location/" + warehouseLocationDto.id());
 
@@ -103,7 +101,7 @@ public class WarehouseResource {
                         "warehouse.id = ?1",
                         warehouseId
                 ).stream()
-                .map(WarehouseLocationDtoMapper::toDto)
+                .map(WarehouseLocationOutputDto::from)
                 .toList();
 
         return Response.ok(locations).build();

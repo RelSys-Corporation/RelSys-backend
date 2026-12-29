@@ -4,7 +4,6 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.system.company.Company;
 import com.domain.system.company.dtos.CompanyInputDto;
 import com.domain.system.company.dtos.CompanyOutputDto;
-import com.domain.system.company.mappers.CompanyDtoMapper;
 import com.domain.system.company.services.CompanyService;
 import com.domain.system.message.Message;
 import com.infrastructure.annotations.RequiredField;
@@ -44,7 +43,7 @@ public class CompanyResource {
                 dto.companyId()
         );
 
-        CompanyOutputDto companyOutputDto = CompanyDtoMapper.toDto(company);
+        CompanyOutputDto companyOutputDto = CompanyOutputDto.from(company);
 
         URI uri = URI.create("/company/" + companyOutputDto.id());
 

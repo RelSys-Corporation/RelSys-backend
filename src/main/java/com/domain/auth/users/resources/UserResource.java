@@ -4,7 +4,6 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.auth.users.Users;
 import com.domain.auth.users.dtos.UserCompanyOutputDto;
 import com.domain.auth.users.dtos.UserOutputDto;
-import com.domain.auth.users.mappers.UserDtoMapper;
 import com.domain.auth.users.services.UserService;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
@@ -29,7 +28,7 @@ public class UserResource {
     public Response getAllUsers() {
         List<UserOutputDto> users = Users.<Users>findAll()
                 .stream()
-                .map(UserDtoMapper::toDto)
+                .map(UserOutputDto::from)
                 .toList();
 
         return Response.ok(users).build();

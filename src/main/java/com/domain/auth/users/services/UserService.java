@@ -1,7 +1,6 @@
 package com.domain.auth.users.services;
 
 import com.domain.auth.users.dtos.UserCompanyOutputDto;
-import com.domain.auth.users.mappers.UserDtoMapper;
 import com.domain.auth.users.usersCompany.UsersCompany;
 import com.domain.system.company.Company;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -18,7 +17,7 @@ public class UserService {
                 SELECT uc.company
                   FROM UsersCompany uc
                  WHERE uc.user.id = ?1""", userId)) {
-            companies.add(UserDtoMapper.toDto(company));
+            companies.add(UserCompanyOutputDto.from(company));
         }
 
         return companies;

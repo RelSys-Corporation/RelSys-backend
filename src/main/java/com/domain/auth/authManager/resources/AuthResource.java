@@ -1,10 +1,8 @@
 package com.domain.auth.authManager.resources;
 
 import com.domain.auth.authManager.dtos.LoginInputDto;
-import com.domain.auth.authManager.dtos.LoginOutputDto;
 import com.domain.auth.authManager.dtos.PermissionsOutputDto;
 import com.domain.auth.authManager.dtos.RegisterInputDto;
-import com.domain.auth.authManager.mappers.LoginDtoMapper;
 import com.domain.auth.authManager.services.AuthService;
 import com.domain.auth.authManager.services.TokenService;
 import com.domain.auth.permissions.Authorities;
