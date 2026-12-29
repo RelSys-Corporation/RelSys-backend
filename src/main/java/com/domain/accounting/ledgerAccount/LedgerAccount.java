@@ -1,4 +1,4 @@
-package com.domain.financial.financialAccount;
+package com.domain.accounting.ledgerAccount;
 
 import com.domain.shared.BaseEntityCompany;
 import com.domain.system.message.Message;
@@ -10,40 +10,40 @@ import jakarta.persistence.Table;
 import java.util.List;
 
 @Entity
-@Table(name = "FINANCIAL_ACCOUNT", schema = "FINANCIAL")
-public class FinancialAccount extends BaseEntityCompany {
+@Table(name = "LEDGER_ACCOUNT", schema = "ACCOUNTING")
+public class LedgerAccount extends BaseEntityCompany {
     @Column(name = "NAME", nullable = false)
     public String name;
 
     @Column(name = "FLUX_ACRONYM", nullable = false)
     public String fluxAcronym;
 
-    protected FinancialAccount() {}
+    protected LedgerAccount() {}
 
-    private FinancialAccount(
+    private LedgerAccount(
             String name,
             String fluxAcronym
     ) {
         if (name == null || name.isBlank())
-            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.FINANCIAL_ACCOUNT, Message.Property.NAME));
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.LEDGER_ACCOUNT, Message.Property.NAME));
 
         if (fluxAcronym == null || fluxAcronym.isBlank() || !List.of("R", "P").contains(fluxAcronym))
-            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.FINANCIAL_ACCOUNT, Message.Property.TYPE));
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.LEDGER_ACCOUNT, Message.Property.TYPE));
 
         this.name = name;
         this.fluxAcronym = fluxAcronym;
     }
 
-    public static FinancialAccount create(
+    public static LedgerAccount create(
             String name,
             String fluxAcronym
     ) {
-        FinancialAccount financialAccount = new FinancialAccount(
+        LedgerAccount ledgerAccount = new LedgerAccount(
                 name,
                 fluxAcronym
         );
-        financialAccount.persist();
+        ledgerAccount.persist();
 
-        return financialAccount;
+        return ledgerAccount;
     }
 }

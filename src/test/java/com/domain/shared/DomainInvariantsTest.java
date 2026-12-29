@@ -7,7 +7,7 @@ import com.domain.commercial.sale.productSale.ProductSale;
 import com.domain.financial.cashMovement.CashMovement;
 import com.domain.financial.cashProcess.CashProcess;
 import com.domain.financial.cashProcess.CashProcessItem;
-import com.domain.financial.financialAccount.FinancialAccount;
+import com.domain.accounting.ledgerAccount.LedgerAccount;
 import com.domain.financial.financialTitle.FinancialTitle;
 import com.domain.financial.financialTitle.FinancialTitleBatch;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
@@ -91,7 +91,7 @@ class DomainInvariantsTest {
     void financialTitleShouldValidateRequiredFieldsAndPositiveValue() {
         try (MockedStatic<Message> ignored = MessageMockSupport.mockMessageFormat()) {
             assertThrows(DomainException.class, () -> FinancialTitle.create(
-                    mock(FinancialAccount.class),
+                    mock(LedgerAccount.class),
                     BigDecimal.ONE,
                     mock(FinancialTitleBatch.class),
                     mock(DocumentOrigin.class),
@@ -103,7 +103,7 @@ class DomainInvariantsTest {
                     null
             ));
             assertThrows(DomainException.class, () -> FinancialTitle.create(
-                    mock(FinancialAccount.class),
+                    mock(LedgerAccount.class),
                     BigDecimal.ONE,
                     mock(FinancialTitleBatch.class),
                     mock(DocumentOrigin.class),
@@ -115,7 +115,7 @@ class DomainInvariantsTest {
                     null
             ));
             assertThrows(DomainException.class, () -> FinancialTitle.create(
-                    mock(FinancialAccount.class),
+                    mock(LedgerAccount.class),
                     BigDecimal.ONE,
                     mock(FinancialTitleBatch.class),
                     mock(DocumentOrigin.class),

@@ -29,14 +29,14 @@ public class FinancialTitleService {
         for (InternalFinancialTitleDto dto : financialTitleDtos) {
             titles.add(
                     FinancialTitle.create(
-                            dto.financialAccount(),
+                            dto.ledgerAccount(),
                             dto.financialTitleInstallment(),
                             batch,
                             documentOrigin,
                             dto.person(),
                             dto.financialTitleStatus(),
                             dto.value(),
-                            dto.payedValue(),
+                            dto.paidValue(),
                             dto.expirationDate(),
                             dto.fullPayDate()
                     ));

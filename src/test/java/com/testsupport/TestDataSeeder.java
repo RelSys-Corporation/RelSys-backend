@@ -33,7 +33,7 @@ public class TestDataSeeder {
                     FINANCIAL.CASH_PROCESS,
                     FINANCIAL.FINANCIAL_TITLE,
                     FINANCIAL.FINANCIAL_TITLE_BATCH,
-                    FINANCIAL.FINANCIAL_ACCOUNT,
+                    ACCOUNTING.LEDGER_ACCOUNT,
                     FINANCIAL.PAYMENT_METHOD,
                     FINANCIAL.TREASURY_ACCOUNT,
                     STOCK.PRODUCT_SALE_BATCH,
@@ -200,9 +200,9 @@ public class TestDataSeeder {
     }
 
     @Transactional
-    public Long insertFinancialAccount(Long companyId, String name, String fluxAcronym) {
+    public Long insertLedgerAccount(Long companyId, String name, String fluxAcronym) {
         return ((Number) em.createNativeQuery("""
-                        INSERT INTO FINANCIAL.FINANCIAL_ACCOUNT (COMPANY_ID, NAME, FLUX_ACRONYM)
+                        INSERT INTO ACCOUNTING.LEDGER_ACCOUNT (COMPANY_ID, NAME, FLUX_ACRONYM)
                         VALUES (:companyId, :name, :fluxAcronym)
                         RETURNING ID
                         """)

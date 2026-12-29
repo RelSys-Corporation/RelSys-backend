@@ -5,7 +5,7 @@ import com.domain.financial.cashMovement.services.CashMovementService;
 import com.domain.financial.cashProcess.CashProcess;
 import com.domain.financial.cashProcess.dtos.internal.InternalCashProcessItemDto;
 import com.domain.financial.cashProcess.services.CashProcessService;
-import com.domain.financial.financialAccount.FinancialAccount;
+import com.domain.accounting.ledgerAccount.LedgerAccount;
 import com.domain.financial.financialTitle.FinancialTitle;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.financial.financialTitle.dtos.internal.InternalFinancialTitleDto;
@@ -56,8 +56,8 @@ class FinancialFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void shouldExecuteTitleToCashProcessToCashMovementForReceivableAndPayable() {
         Company company = seeder.createCompany("Financeiro Teste LTDA", "Fin", true);
-        Long receivableAccountId = seeder.insertFinancialAccount(company.id, "Caixa Receitas", "R");
-        Long payableAccountId = seeder.insertFinancialAccount(company.id, "Caixa Despesas", "P");
+        Long receivableAccountId = seeder.insertLedgerAccount(company.id, "Caixa Receitas", "R");
+        Long payableAccountId = seeder.insertLedgerAccount(company.id, "Caixa Despesas", "P");
         Long treasuryAccountId = seeder.insertTreasuryAccount(company.id, "Caixa Principal");
         Long paymentMethodId = seeder.insertPaymentMethod(company.id, "Boleto", "BL", treasuryAccountId);
 
@@ -115,9 +115,9 @@ class FinancialFlowIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void databaseShouldEnforcePayedValueLessThanOrEqualToValueOnFinancialTitle() {
+    void databaseShouldEnforcePaidValueLessThanOrEqualToValueOnFinancialTitle() {
         Company company = seeder.createCompany("Empresa Check Title", "Chk", true);
-        Long accountId = seeder.insertFinancialAccount(company.id, "Conta Principal", "R");
+        Long accountId = seeder.insertLedgerAccount(company.id, "Conta Principal", "R");
         Long originId = seeder.insertDocumentOrigin(company.id, "SALE");
         Long batchId = insertFinancialTitleBatch(company.id);
 
@@ -143,14 +143,14 @@ class FinancialFlowIntegrationTest extends AbstractIntegrationTest {
     @ActivateRequestContext
     @Transactional
     CashMovement executeFullFlow(
-            Long financialAccountId,
+            Long ledgerAccountId,
             Long paymentMethodId,
             Long treasuryAccountId,
             BigDecimal paidValue,
             BigDecimal discountValue,
             BigDecimal interestValue
     ) {
-        FinancialAccount account = FinancialAccount.findById(financialAccountId);
+        LedgerAccount account = LedgerAccount.findById(ledgerAccountId);
         PaymentMethod paymentMethod = PaymentMethod.getByIdOrThrow(paymentMethodId);
         TreasuryAccount treasuryAccount = TreasuryAccount.getByIdOrThrow(treasuryAccountId);
         DocumentOrigin origin = DocumentOrigin.create(OriginPolicy.Code.SALE);
@@ -243,21 +243,21 @@ class FinancialFlowIntegrationTest extends AbstractIntegrationTest {
             Long batchId,
             Long originId,
             BigDecimal value,
-            BigDecimal payedValue
+            BigDecimal paidValue
     ) {
         em.createNativeQuery("""
                 INSERT INTO FINANCIAL.FINANCIAL_TITLE (
-                    COMPANY_ID, FINANCIAL_ACCOUNT_ID, INSTALLMENT, FINANCIAL_TITLE_BATCH_ID,
-                    DOCUMENT_ORIGIN_ID, FINANCIAL_TITLE_STATUS_ID, VALUE, PAYED_VALUE, EXPIRATION_DATE
+                    COMPANY_ID, LEDGER_ACCOUNT_ID, INSTALLMENT, FINANCIAL_TITLE_BATCH_ID,
+                    DOCUMENT_ORIGIN_ID, FINANCIAL_TITLE_STATUS_ID, VALUE, PAID_VALUE, EXPIRATION_DATE
                 )
-                VALUES (:companyId, :accountId, 1, :batchId, :originId, 1, :value, :payedValue, CURRENT_TIMESTAMP + INTERVAL '5 days')
+                VALUES (:companyId, :accountId, 1, :batchId, :originId, 1, :value, :paidValue, CURRENT_TIMESTAMP + INTERVAL '5 days')
                 """)
                 .setParameter("companyId", companyId)
                 .setParameter("accountId", accountId)
                 .setParameter("batchId", batchId)
                 .setParameter("originId", originId)
                 .setParameter("value", value)
-                .setParameter("payedValue", payedValue)
+                .setParameter("paidValue", paidValue)
                 .executeUpdate();
     }
 }

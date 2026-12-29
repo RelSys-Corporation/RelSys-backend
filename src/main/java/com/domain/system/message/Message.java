@@ -60,7 +60,7 @@ public final class Message extends BaseEntity {
         FLUX,
         CASH_PROCESS,
         FINANCIAL_TITLE,
-        FINANCIAL_ACCOUNT,
+        LEDGER_ACCOUNT,
         TREASURY_ACCOUNT,
         CASH_MOVEMENT,
         PAYMENT,
