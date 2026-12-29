@@ -1,5 +1,6 @@
 package com.domain.financial.paymentMethod;
 
+import com.domain.financial.paymentMethod.constants.PaymentMethodType;
 import com.domain.financial.treasuryAccount.TreasuryAccount;
 import com.domain.shared.BaseEntityCompany;
 import com.domain.system.message.Message;
@@ -14,6 +15,10 @@ public class PaymentMethod extends BaseEntityCompany {
 
     @Column(name = "ACRONYM", length = 2, nullable = false, unique = true)
     public String acronym;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "PAYMENT_METHOD_TYPE_ID", nullable = false)
+    public PaymentMethodType paymentMethodType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "TREASURY_ACCOUNT_ID")

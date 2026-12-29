@@ -110,5 +110,57 @@ class FlywaySchemaIntegrationTest extends AbstractIntegrationTest {
                    AND column_name = 'financial_account_id'
                 """).getSingleResult()).longValue();
         assertEquals(0L, cashMovementLegacyFinancialAccountCount);
+
+        Long ledgerAccountTableCount = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM information_schema.tables
+                 WHERE table_schema = 'accounting'
+                   AND table_name = 'ledger_account'
+                """).getSingleResult()).longValue();
+        assertEquals(1L, ledgerAccountTableCount);
+
+        Long ledgerEntityCount = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM SYSTEM.MESSAGE_ENTITY
+                 WHERE NAME = 'LEDGER_ACCOUNT'
+                """).getSingleResult()).longValue();
+        assertEquals(1L, ledgerEntityCount);
+
+        Long financialTitleLedgerAccountColumn = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'financial_title'
+                   AND column_name = 'ledger_account_id'
+                """).getSingleResult()).longValue();
+        assertEquals(1L, financialTitleLedgerAccountColumn);
+
+        Long financialTitlePaidValueColumn = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'financial_title'
+                   AND column_name = 'paid_value'
+                """).getSingleResult()).longValue();
+        assertEquals(1L, financialTitlePaidValueColumn);
+
+        Long financialTitleLegacyPayedValueColumn = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM information_schema.columns
+                 WHERE table_schema = 'financial'
+                   AND table_name = 'financial_title'
+                   AND column_name = 'payed_value'
+                """).getSingleResult()).longValue();
+        assertEquals(0L, financialTitleLegacyPayedValueColumn);
+
+        Long stockMovementProductBatchFk = ((Number) em.createNativeQuery("""
+                SELECT COUNT(*)
+                  FROM information_schema.table_constraints
+                 WHERE table_schema = 'stock'
+                   AND table_name = 'stock_movement'
+                   AND constraint_name = 'fk_stock_movement_to_product_batch_id'
+                   AND constraint_type = 'FOREIGN KEY'
+                """).getSingleResult()).longValue();
+        assertEquals(1L, stockMovementProductBatchFk);
     }
 }

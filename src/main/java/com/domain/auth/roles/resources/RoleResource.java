@@ -4,11 +4,9 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.auth.roles.Roles;
 import com.domain.auth.roles.dtos.RoleInputDto;
 import com.domain.auth.roles.dtos.RoleOutputDto;
-import com.domain.auth.roles.mappers.RoleDtoMapper;
 import com.domain.auth.rolesPermissions.RolesPermissions;
 import com.domain.auth.rolesPermissions.dtos.PermissionsInputDto;
 import com.domain.auth.rolesPermissions.dtos.RolesPermissionsOutputDto;
-import com.domain.auth.rolesPermissions.mappers.RolesPermissionsDtoMapper;
 import com.domain.auth.rolesPermissions.services.RolesPermissionsService;
 import com.domain.system.message.Message;
 import com.infrastructure.annotations.RequiredField;
@@ -38,7 +36,7 @@ public class RoleResource {
     public Response createRole(@Valid RoleInputDto dto) {
         Roles role = Roles.create(dto.name());
 
-        RoleOutputDto roleOutputDto = RoleDtoMapper.toDto(role);
+        RoleOutputDto roleOutputDto = RoleOutputDto.from(role);
 
         URI uri = URI.create("/role/" + roleOutputDto.id());
 
@@ -63,7 +61,7 @@ public class RoleResource {
                 permissionsDto
         );
 
-        List<RolesPermissionsOutputDto> rolesPermissionsOutputDto = RolesPermissionsDtoMapper.toDto(rolesPermissions);
+        List<RolesPermissionsOutputDto> rolesPermissionsOutputDto = RolesPermissionsOutputDto.fromList(rolesPermissions);
 
         URI uri = URI.create("/role/" + roleId + "/permissions");
 
@@ -79,7 +77,7 @@ public class RoleResource {
         List<RoleOutputDto> roles = Roles.<Roles>findAll()
                 .list()
                 .stream()
-                .map(RoleDtoMapper::toDto)
+                .map(RoleOutputDto::from)
                 .toList();
 
         return Response.ok(roles).build();
@@ -91,7 +89,7 @@ public class RoleResource {
     public Response getRoleById(@PathParam("id") Long id) {
         Roles role = Roles.getByIdOrThrow(id);
 
-        RoleOutputDto dto = RoleDtoMapper.toDto(role);
+        RoleOutputDto dto = RoleOutputDto.from(role);
 
         return Response.ok(dto).build();
     }

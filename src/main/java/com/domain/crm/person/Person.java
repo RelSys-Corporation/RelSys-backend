@@ -3,6 +3,7 @@ package com.domain.crm.person;
 import com.domain.shared.BaseEntityCompany;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.DomainException;
+import com.infrastructure.exceptions.NotFoundException;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -54,5 +55,13 @@ public class Person extends BaseEntityCompany {
         person.persist();
 
         return person;
+    }
+
+    public static Person getByIdOrThrow(Long id) {
+        if (id == null)
+            throw new IllegalArgumentException(Message.format(Message.Type.IDENTIFIER_ABSENT, Message.Entity.PERSON));
+
+        return Person.<Person>findByIdOptional(id)
+                .orElseThrow(() -> new NotFoundException(Message.format(Message.Type.NOT_FOUND, Message.Entity.PERSON, id)));
     }
 }

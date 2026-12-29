@@ -4,7 +4,6 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.commercial.product.Product;
 import com.domain.commercial.productBatch.ProductBatch;
 import com.domain.stock.stockMovement.dtos.ProductBatchStockOutputDto;
-import com.domain.stock.stockMovement.mappers.StockMovementDtoMapper;
 import com.domain.stock.stockMovement.services.StockMovementService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -33,7 +32,7 @@ public class StockResource {
         );
 
         List<ProductBatchStockOutputDto> stock = batches.stream()
-                .map(batch -> StockMovementDtoMapper.toStockDto(
+                .map(batch -> ProductBatchStockOutputDto.from(
                         batch,
                         stockMovementService.getAvailableQuantityByBatch(batch)
                 ))

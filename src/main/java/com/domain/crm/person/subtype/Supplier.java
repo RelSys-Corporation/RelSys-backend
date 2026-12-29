@@ -7,6 +7,8 @@ import com.infrastructure.exceptions.DomainException;
 import com.infrastructure.exceptions.NotFoundException;
 import jakarta.persistence.*;
 
+import java.util.Optional;
+
 @Entity
 @Table(name = "SUPPLIER", schema = "CRM")
 public class Supplier extends BaseEntityCompany {
@@ -33,6 +35,21 @@ public class Supplier extends BaseEntityCompany {
         supplier.persist();
 
         return supplier;
+    }
+
+    public void activate() {
+        this.personStatus = PersonStatus.of(PersonStatus.Type.ACTIVE);
+    }
+
+    public void deactivate() {
+        this.personStatus = PersonStatus.of(PersonStatus.Type.INACTIVE);
+    }
+
+    public static Optional<Supplier> findByPerson(Person person) {
+        if (person == null)
+            return Optional.empty();
+
+        return Supplier.<Supplier>find("person = ?1", person).firstResultOptional();
     }
 
     public static Supplier getByIdOrThrow(Long id) {

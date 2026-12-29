@@ -44,7 +44,7 @@ public class MeResource {
     }
 
     @GET
-    @Path("permissions")
+    @Path("/permissions")
     @Authenticated
     public Response getPermissions() {
         Set<String> group = jwt.getGroups();

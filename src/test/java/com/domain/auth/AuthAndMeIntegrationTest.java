@@ -31,7 +31,7 @@ class AuthAndMeIntegrationTest extends AbstractIntegrationTest {
                         "roleId", admin.id
                 ))
                 .when()
-                .post("/auth/firstUser")
+                .post("/user/first")
                 .then()
                 .statusCode(201)
                 .header("Location", containsString("/user/"));
@@ -44,7 +44,7 @@ class AuthAndMeIntegrationTest extends AbstractIntegrationTest {
                         "roleId", admin.id
                 ))
                 .when()
-                .post("/auth/firstUser")
+                .post("/user/first")
                 .then()
                 .statusCode(500);
     }
@@ -133,7 +133,7 @@ class AuthAndMeIntegrationTest extends AbstractIntegrationTest {
                 .contentType(ContentType.JSON)
                 .body("[" + companyA.id + "," + companyB.id + "]")
                 .when()
-                .put("/auth/user/" + target.id)
+                .put("/user/" + target.id + "/companies")
                 .then()
                 .statusCode(200);
 

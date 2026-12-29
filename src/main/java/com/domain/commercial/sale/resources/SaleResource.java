@@ -4,7 +4,6 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.commercial.sale.Sale;
 import com.domain.commercial.sale.dtos.SaleInputDto;
 import com.domain.commercial.sale.dtos.SaleOutputDto;
-import com.domain.commercial.sale.mappers.SaleDtoMapper;
 import com.domain.commercial.sale.services.SaleService;
 import com.domain.system.message.Message;
 import com.infrastructure.annotations.RequiredField;
@@ -44,7 +43,7 @@ public class SaleResource {
                 dto.products()
         );
 
-        SaleOutputDto saleOutputDto = SaleDtoMapper.toDto(sale);
+        SaleOutputDto saleOutputDto = SaleOutputDto.from(sale);
 
         URI uri = URI.create("/sale/" + saleOutputDto.id());
 

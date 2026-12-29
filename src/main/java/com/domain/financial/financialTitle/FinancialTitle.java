@@ -1,6 +1,6 @@
 package com.domain.financial.financialTitle;
 
-import com.domain.financial.financialAccount.FinancialAccount;
+import com.domain.accounting.ledgerAccount.LedgerAccount;
 import com.domain.financial.financialTitle.constants.FinancialTitleStatus;
 import com.domain.crm.person.Person;
 import com.domain.shared.BaseEntityCompany;
@@ -16,8 +16,8 @@ import java.time.LocalDateTime;
 @Table(name = "FINANCIAL_TITLE", schema = "FINANCIAL")
 public class FinancialTitle extends BaseEntityCompany {
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "FINANCIAL_ACCOUNT_ID", nullable = false)
-    public FinancialAccount financialAccount;
+    @JoinColumn(name = "LEDGER_ACCOUNT_ID", nullable = false)
+    public LedgerAccount ledgerAccount;
 
     @Column(name = "INSTALLMENT", precision = 5)
     public BigDecimal installment;
@@ -38,11 +38,11 @@ public class FinancialTitle extends BaseEntityCompany {
     @JoinColumn(name = "FINANCIAL_TITLE_STATUS_ID")
     public FinancialTitleStatus financialTitleStatus;
 
-    @Column(name = "VALUE", scale = 15, precision = 3, nullable = false)
+    @Column(name = "VALUE", precision = 15, scale = 3, nullable = false)
     public BigDecimal value;
 
-    @Column(name = "PAYED_VALUE", scale = 15, precision = 3, nullable = false)
-    public BigDecimal payedValue;
+    @Column(name = "PAID_VALUE", precision = 15, scale = 3, nullable = false)
+    public BigDecimal paidValue;
 
     @Column(name = "EXPIRATION_DATE", nullable = false)
     public LocalDateTime expirationDate;
@@ -53,19 +53,19 @@ public class FinancialTitle extends BaseEntityCompany {
     protected FinancialTitle() {}
 
     private FinancialTitle(
-            FinancialAccount financialAccount,
+            LedgerAccount ledgerAccount,
             BigDecimal financialTitleInstallment,
             FinancialTitleBatch batch,
             DocumentOrigin documentOrigin,
             Person person,
             FinancialTitleStatus financialTitleStatus,
             BigDecimal value,
-            BigDecimal payedValue,
+            BigDecimal paidValue,
             LocalDateTime expirationDate,
             LocalDateTime fullPayDate
     ) {
-        if (financialAccount == null)
-            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.FINANCIAL_ACCOUNT));
+        if (ledgerAccount == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.LEDGER_ACCOUNT));
 
         if (financialTitleStatus == null)
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.FINANCIAL_TITLE, Message.Property.STATUS));
@@ -77,47 +77,47 @@ public class FinancialTitle extends BaseEntityCompany {
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.DOCUMENT_ORIGIN));
 
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0)
-            throw new DomainException(Message.format(Message.Type.SHOULD_HAVE, Message.Entity.FINANCIAL_TITLE, Message.Property.VALUE, "mairo que 0"));
+            throw new DomainException(Message.format(Message.Type.SHOULD_HAVE, Message.Entity.FINANCIAL_TITLE, Message.Property.VALUE, "maior que 0"));
 
-        if (payedValue == null || payedValue.compareTo(BigDecimal.ZERO) < 0)
+        if (paidValue == null || paidValue.compareTo(BigDecimal.ZERO) < 0)
             throw new DomainException(Message.format(Message.Type.SHOULD_HAVE, Message.Entity.PAYMENT, Message.Property.VALUE, "maior ou igual a 0"));
 
         if (expirationDate == null)
             throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.EXPIRATION_DATE));
 
-        this.financialAccount = financialAccount;
+        this.ledgerAccount = ledgerAccount;
         this.installment = financialTitleInstallment;
         this.batch = batch;
         this.documentOrigin = documentOrigin;
         this.person = person;
         this.financialTitleStatus = financialTitleStatus;
         this.value = value;
-        this.payedValue = payedValue;
+        this.paidValue = paidValue;
         this.expirationDate = expirationDate;
         this.fullPayDate = fullPayDate;
     }
 
     public static FinancialTitle create(
-            FinancialAccount financialAccount,
+            LedgerAccount ledgerAccount,
             BigDecimal financialTitleInstallment,
             FinancialTitleBatch batch,
             DocumentOrigin documentOrigin,
             Person person,
             FinancialTitleStatus financialTitleStatus,
             BigDecimal value,
-            BigDecimal payedValue,
+            BigDecimal paidValue,
             LocalDateTime expirationDate,
             LocalDateTime fullPayDate
     ) {
         FinancialTitle financialTitle = new FinancialTitle(
-                financialAccount,
+                ledgerAccount,
                 financialTitleInstallment,
                 batch,
                 documentOrigin,
                 person,
                 financialTitleStatus,
                 value,
-                payedValue,
+                paidValue,
                 expirationDate,
                 fullPayDate
         );
