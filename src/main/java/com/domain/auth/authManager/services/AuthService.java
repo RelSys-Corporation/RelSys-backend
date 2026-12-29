@@ -2,7 +2,6 @@ package com.domain.auth.authManager.services;
 
 import com.domain.auth.roles.Roles;
 import com.domain.auth.users.Users;
-import com.domain.auth.users.usersCompany.UsersCompany;
 import com.domain.system.company.Company;
 import com.domain.system.message.Message;
 import com.infrastructure.exceptions.InvalidCredentialException;
@@ -13,7 +12,6 @@ import jakarta.ws.rs.core.NewCookie;
 
 import java.time.Instant;
 import java.util.Date;
-import java.util.List;
 
 @ApplicationScoped
 public class AuthService {
@@ -61,15 +59,5 @@ public class AuthService {
             return register(userName, userPassword, roleId);
 
         throw new IllegalStateException(Message.format(Message.Type.ALREADY_EXISTS, Message.Entity.FIRST_USER));
-    }
-
-    public void updateUsersCompanies(
-            Long userId,
-            List<Long> companiesId
-    ) {
-        Users user = Users.getByIdOrThrow(userId);
-
-        for (Long companyId : companiesId)
-            UsersCompany.create(user, Company.getByIdOrThrow(companyId));
     }
 }
