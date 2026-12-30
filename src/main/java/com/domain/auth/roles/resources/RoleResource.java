@@ -5,7 +5,6 @@ import com.domain.auth.roles.Roles;
 import com.domain.auth.roles.dtos.RoleInputDto;
 import com.domain.auth.roles.dtos.RoleOutputDto;
 import com.domain.auth.rolesPermissions.RolesPermissions;
-import com.domain.auth.rolesPermissions.dtos.PermissionsInputDto;
 import com.domain.auth.rolesPermissions.dtos.RolesPermissionsOutputDto;
 import com.domain.auth.rolesPermissions.services.RolesPermissionsService;
 import com.domain.system.message.Message;
@@ -14,8 +13,6 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -45,29 +42,24 @@ public class RoleResource {
                 .build();
     }
 
-    @POST
+    @PUT
     @Transactional
     @Path("/{id}/permissions")
     @RolesAllowed(Authorities.PUT_ROLE_PERMISSION)
-    public Response givePermissionsToRole(
+    public Response updateRolePermissions(
             @PathParam("id")
             @RequiredField(entity = Message.Entity.ROLE)
             Long roleId,
-            @RequiredField(entity = Message.Entity.PERMISSION)
-            List<@Valid PermissionsInputDto> permissionsDto
+            List<Long> permissionIds
     ) {
-        List<RolesPermissions> rolesPermissions = rolesPermissionsService.givePermissionsToRole(
+        List<RolesPermissions> rolesPermissions = rolesPermissionsService.syncRolePermissions(
                 roleId,
-                permissionsDto
+                permissionIds
         );
 
         List<RolesPermissionsOutputDto> rolesPermissionsOutputDto = RolesPermissionsOutputDto.fromList(rolesPermissions);
 
-        URI uri = URI.create("/role/" + roleId + "/permissions");
-
-        return Response.created(uri)
-                .entity(rolesPermissionsOutputDto)
-                .build();
+        return Response.ok(rolesPermissionsOutputDto).build();
     }
 
     @GET
