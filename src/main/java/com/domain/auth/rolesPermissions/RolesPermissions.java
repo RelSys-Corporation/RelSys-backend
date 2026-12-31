@@ -7,7 +7,7 @@ import com.domain.system.message.Message;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Entity
@@ -62,5 +62,22 @@ public class RolesPermissions extends BaseEntity {
                         """,
                 role.id
         ).list();
+    }
+
+    public static List<RolesPermissions> getByRole(Roles role) {
+        if (role == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.ROLE));
+
+        return RolesPermissions.list("role.id = ?1", role.id);
+    }
+
+    public static long deleteByRoleAndPermissionIds(Roles role, Collection<Long> permissionIds) {
+        if (role == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.ROLE));
+
+        if (permissionIds == null || permissionIds.isEmpty())
+            return 0;
+
+        return RolesPermissions.delete("role.id = ?1 and permission.id in ?2", role.id, permissionIds);
     }
 }

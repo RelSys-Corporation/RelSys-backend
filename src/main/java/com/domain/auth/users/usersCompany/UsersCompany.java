@@ -4,9 +4,11 @@ import com.domain.auth.users.Users;
 import com.domain.shared.BaseEntity;
 import com.domain.system.company.Company;
 import com.domain.system.message.Message;
-import com.infrastructure.annotations.RequiredField;
 import com.infrastructure.exceptions.DomainException;
 import jakarta.persistence.*;
+
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "USERS_COMPANY", schema = "AUTH")
@@ -47,4 +49,40 @@ public class UsersCompany extends BaseEntity {
 
         return usersCompany;
     }
+
+    public static List<Long> getCompanyIdsByUser(Users user) {
+        if (user == null)
+            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.USER));
+
+        return UsersCompany.getEntityManager()
+                .createQuery("""
+                        SELECT uc.company.id
+                          FROM UsersCompany uc
+                         WHERE uc.user.id = :userId
+                        """, Long.class)
+                .setParameter("userId", user.id)
+                .getResultList();
+    }
+
+    public static Long deleteByUserAndCompanyIds(Users user, Collection<Long> companyIds) {
+        if (user == null || companyIds == null || companyIds.isEmpty())
+            return 0L;
+
+        return UsersCompany.delete("user.id = ?1 and company.id in ?2", user.id, companyIds);
+    }
+
+    public static Long createByUserAndCompanies(Users user, Collection<Company> companies) {
+        if (user == null || companies == null || companies.isEmpty())
+            return 0L;
+
+        int counter = 0;
+        for (Company company : companies) {
+            counter += 1;
+            UsersCompany.create(user, company);
+        }
+
+        return (long) counter;
+    }
+
+
 }

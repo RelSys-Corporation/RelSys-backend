@@ -138,7 +138,7 @@ class RbacRegressionIntegrationTest extends AbstractIntegrationTest {
         given().cookie("Bearer", viewerToken)
                 .contentType(ContentType.JSON)
                 .body("[]")
-                .when().post("/role/" + viewer.id + "/permissions")
+                .when().put("/role/" + viewer.id + "/permissions")
                 .then().statusCode(403);
 
         // Anonymous request receives 401

@@ -6,8 +6,6 @@ import com.domain.auth.permissions.Authorities;
 import com.domain.auth.users.Users;
 import com.domain.auth.users.dtos.UserOutputDto;
 import com.domain.auth.users.services.UserService;
-import com.domain.system.message.Message;
-import com.infrastructure.annotations.RequiredField;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -59,7 +57,6 @@ public class UserResource {
     @RolesAllowed(Authorities.PUT_USER_COMPANIES)
     public Response updateUserCompanies(
             @PathParam("id") Long userId,
-            @RequiredField(entity = Message.Entity.COMPANY)
             List<Long> companiesId
     ) {
         userService.updateUsersCompanies(userId, companiesId);

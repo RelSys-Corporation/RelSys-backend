@@ -3,8 +3,10 @@ package com.domain.auth.users.services;
 import com.domain.auth.users.Users;
 import com.domain.auth.users.dtos.UserCompanyOutputDto;
 import com.domain.auth.users.usersCompany.UsersCompany;
+import com.domain.shared.SyncDiff;
 import com.domain.system.company.Company;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,13 +26,22 @@ public class UserService {
         return companies;
     }
 
+    @Transactional
     public void updateUsersCompanies(
             Long userId,
             List<Long> companiesId
     ) {
         Users user = Users.getByIdOrThrow(userId);
 
-        for (Long companyId : companiesId)
-            UsersCompany.create(user, Company.getByIdOrThrow(companyId));
+        List<Long> existingCompanyIds = UsersCompany.getCompanyIdsByUser(user);
+        SyncDiff<Long> diff = SyncDiff.compute(existingCompanyIds, companiesId);
+
+        List<Company> companiesToAdd = Company.getByIdsOrThrow(List.copyOf(diff.toAdd()));
+
+        if (!diff.toRemove().isEmpty())
+            UsersCompany.deleteByUserAndCompanyIds(user, diff.toRemove());
+
+        if (!diff.toAdd().isEmpty())
+            UsersCompany.createByUserAndCompanies(user, companiesToAdd);
     }
 }

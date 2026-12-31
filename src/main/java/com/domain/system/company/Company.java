@@ -6,6 +6,11 @@ import com.infrastructure.exceptions.DomainException;
 import com.infrastructure.exceptions.NotFoundException;
 import jakarta.persistence.*;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Entity
 @Table(name = "COMPANY", schema = "SYSTEM")
 public class Company extends BaseEntity {
@@ -42,21 +47,6 @@ public class Company extends BaseEntity {
         this.headquarterCompany = headquarterCompany;
     }
 
-    public static Company getById(Long id) {
-        if (id == null)
-            return null;
-
-        return Company.findById(id);
-    }
-
-    public static Company getByIdOrThrow(Long id) {
-        if (id == null)
-            throw new DomainException(Message.format(Message.Type.IDENTIFIER_ABSENT, Message.Entity.COMPANY));
-
-        return Company.<Company>findByIdOptional(id)
-                .orElseThrow(() -> new NotFoundException(Message.format(Message.Type.NOT_FOUND, Message.Entity.COMPANY, id)));
-    }
-
     public static Company create(
             String corporateName,
             String tradeName,
@@ -72,5 +62,37 @@ public class Company extends BaseEntity {
         company.persist();
 
         return company;
+    }
+
+    public static Company getById(Long id) {
+        if (id == null)
+            return null;
+
+        return Company.findById(id);
+    }
+
+    public static Company getByIdOrThrow(Long id) {
+        if (id == null)
+            throw new DomainException(Message.format(Message.Type.IDENTIFIER_ABSENT, Message.Entity.COMPANY));
+
+        return Company.<Company>findByIdOptional(id)
+                .orElseThrow(() -> new NotFoundException(Message.format(Message.Type.NOT_FOUND, Message.Entity.COMPANY, id)));
+    }
+
+    public static List<Company> getByIdsOrThrow(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty())
+            return List.of();
+
+        List<Company> found = Company.list("id in ?1", ids);
+        if (found.size() != ids.size()) {
+            Set<Long> foundIds = found.stream().map(c -> c.id).collect(Collectors.toSet());
+            Long missingIds = ids.stream()
+                    .filter(id -> !foundIds.contains(id))
+                    .findFirst()
+                    .orElseThrow();
+            throw new NotFoundException(Message.format(Message.Type.NOT_FOUND, Message.Entity.COMPANY, missingIds));
+        }
+
+        return found;
     }
 }
