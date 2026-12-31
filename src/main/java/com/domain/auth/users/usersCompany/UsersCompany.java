@@ -64,13 +64,25 @@ public class UsersCompany extends BaseEntity {
                 .getResultList();
     }
 
-    public static long deleteByUserAndCompanyIds(Users user, Collection<Long> companyIds) {
-        if (user == null)
-            throw new DomainException(Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.USER));
-
-        if (companyIds == null || companyIds.isEmpty())
-            return 0;
+    public static Long deleteByUserAndCompanyIds(Users user, Collection<Long> companyIds) {
+        if (user == null || companyIds == null || companyIds.isEmpty())
+            return 0L;
 
         return UsersCompany.delete("user.id = ?1 and company.id in ?2", user.id, companyIds);
     }
+
+    public static Long createByUserAndCompanies(Users user, Collection<Company> companies) {
+        if (user == null || companies == null || companies.isEmpty())
+            return 0L;
+
+        int counter = 0;
+        for (Company company : companies) {
+            counter += 1;
+            UsersCompany.create(user, company);
+        }
+
+        return (long) counter;
+    }
+
+
 }

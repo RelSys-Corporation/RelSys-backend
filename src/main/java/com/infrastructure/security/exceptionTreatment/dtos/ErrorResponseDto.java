@@ -6,10 +6,10 @@ import java.time.LocalDateTime;
 
 @RegisterForReflection
 public record ErrorResponseDto(
-        String errorMessage,
+        String message,
         int status,
         LocalDateTime timestamp) {
-    public ErrorResponseDto(String errorMessage, int status) {
-        this(errorMessage, status, LocalDateTime.now());
+    public ErrorResponseDto(String message, int status) {
+        this(message, status, LocalDateTime.now());
     }
 }

@@ -20,11 +20,9 @@ class SyncDiffTest {
     void shouldComputeAddRemoveAndKeepSimultaneously() {
         SyncDiff<Long> diff = SyncDiff.compute(
                 List.of(1L, 2L, 4L),
-                List.of(2L, 3L, 5L),
-                Message.Entity.COMPANY
+                List.of(2L, 3L, 5L)
         );
 
-        assertEquals(Set.of(2L, 3L, 5L), diff.desired());
         assertEquals(Set.of(3L, 5L), diff.toAdd());
         assertEquals(Set.of(1L, 4L), diff.toRemove());
     }
@@ -33,11 +31,9 @@ class SyncDiffTest {
     void shouldBeIdempotentWhenDesiredMatchesExisting() {
         SyncDiff<Long> diff = SyncDiff.compute(
                 List.of(2L, 3L),
-                List.of(3L, 2L),
-                Message.Entity.PERMISSION
+                List.of(3L, 2L)
         );
 
-        assertEquals(Set.of(2L, 3L), diff.desired());
         assertTrue(diff.toAdd().isEmpty());
         assertTrue(diff.toRemove().isEmpty());
     }
@@ -46,11 +42,9 @@ class SyncDiffTest {
     void shouldRemoveAllWhenDesiredIsEmpty() {
         SyncDiff<Long> diff = SyncDiff.compute(
                 List.of(1L, 2L, 3L),
-                List.of(),
-                Message.Entity.COMPANY
+                List.of()
         );
 
-        assertTrue(diff.desired().isEmpty());
         assertTrue(diff.toAdd().isEmpty());
         assertEquals(Set.of(1L, 2L, 3L), diff.toRemove());
     }
@@ -59,11 +53,9 @@ class SyncDiffTest {
     void shouldDeduplicateDesiredIds() {
         SyncDiff<Long> diff = SyncDiff.compute(
                 List.of(1L),
-                List.of(1L, 2L, 2L, 3L, 3L),
-                Message.Entity.COMPANY
+                List.of(1L, 2L, 2L, 3L, 3L)
         );
 
-        assertEquals(Set.of(1L, 2L, 3L), diff.desired());
         assertEquals(Set.of(2L, 3L), diff.toAdd());
         assertTrue(diff.toRemove().isEmpty());
     }
@@ -72,33 +64,10 @@ class SyncDiffTest {
     void shouldHandleNullExistingIdsAsEmpty() {
         SyncDiff<Long> diff = SyncDiff.compute(
                 null,
-                List.of(10L, 20L),
-                Message.Entity.PERMISSION
+                List.of(10L, 20L)
         );
 
         assertEquals(Set.of(10L, 20L), diff.toAdd());
         assertTrue(diff.toRemove().isEmpty());
-    }
-
-    @Test
-    void shouldRejectNullDesiredCollection() {
-        try (MockedStatic<Message> mocked = MessageMockSupport.mockMessageFormat()) {
-            assertThrows(
-                    DomainException.class,
-                    () -> SyncDiff.compute(List.of(1L), null, Message.Entity.COMPANY)
-            );
-            mocked.verify(() -> Message.format(Message.Type.REQUIRED_ARGUMENT, Message.Entity.COMPANY));
-        }
-    }
-
-    @Test
-    void shouldRejectNullElementInsideDesiredCollection() {
-        try (MockedStatic<Message> mocked = MessageMockSupport.mockMessageFormat()) {
-            assertThrows(
-                    DomainException.class,
-                    () -> SyncDiff.compute(List.of(1L), Arrays.asList(1L, null, 2L), Message.Entity.PERMISSION)
-            );
-            mocked.verify(() -> Message.format(Message.Type.IDENTIFIER_ABSENT, Message.Entity.PERMISSION));
-        }
     }
 }

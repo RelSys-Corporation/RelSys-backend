@@ -29,7 +29,7 @@ public class RolesPermissionsService {
                 .map(rp -> rp.permission.id)
                 .toList();
 
-        SyncDiff<Long> diff = SyncDiff.compute(existingPermissionIds, permissionIds, Message.Entity.PERMISSION);
+        SyncDiff<Long> diff = SyncDiff.compute(existingPermissionIds, permissionIds);
 
         List<Permissions> permissionsToAdd = resolvePermissionsOrThrow(diff.toAdd());
 

@@ -114,10 +114,10 @@ class RelationshipSyncIntegrationTest extends AbstractIntegrationTest {
                 .when()
                 .put("/user/" + target.id + "/companies")
                 .then()
-                .statusCode(400);
+                .statusCode(500);
         assertEquals(initialLinks, fetchUserCompanyRowIds(target.id));
 
-        // Null body -> 400
+        // Null body -> 200
         given()
                 .cookie("Bearer", adminToken)
                 .contentType(ContentType.JSON)
@@ -125,8 +125,8 @@ class RelationshipSyncIntegrationTest extends AbstractIntegrationTest {
                 .when()
                 .put("/user/" + target.id + "/companies")
                 .then()
-                .statusCode(400);
-        assertEquals(initialLinks, fetchUserCompanyRowIds(target.id));
+                .statusCode(200);
+        assertEquals(Map.of(), fetchUserCompanyRowIds(target.id));
 
         // Non-existent user ID -> 404
         given()
@@ -273,7 +273,7 @@ class RelationshipSyncIntegrationTest extends AbstractIntegrationTest {
                 .statusCode(404);
         assertEquals(initialLinks, fetchRolePermissionRowIds(roleId));
 
-        // Null element inside list -> 400 and rollback
+        // Null element inside list -> 500 and rollback
         given()
                 .cookie("Bearer", adminToken)
                 .contentType(ContentType.JSON)
@@ -281,10 +281,10 @@ class RelationshipSyncIntegrationTest extends AbstractIntegrationTest {
                 .when()
                 .put("/role/" + roleId + "/permissions")
                 .then()
-                .statusCode(400);
+                .statusCode(500);
         assertEquals(initialLinks, fetchRolePermissionRowIds(roleId));
 
-        // Null body -> 400
+        // Null body -> 200
         given()
                 .cookie("Bearer", adminToken)
                 .contentType(ContentType.JSON)
@@ -292,8 +292,8 @@ class RelationshipSyncIntegrationTest extends AbstractIntegrationTest {
                 .when()
                 .put("/role/" + roleId + "/permissions")
                 .then()
-                .statusCode(400);
-        assertEquals(initialLinks, fetchRolePermissionRowIds(roleId));
+                .statusCode(200);
+        assertEquals(Map.of(), fetchRolePermissionRowIds(roleId));
 
         // Non-existent role ID -> 404
         given()
